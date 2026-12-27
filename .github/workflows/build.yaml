@@ -10,6 +10,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check version codes
+        run: |
+          for module in app share; do
+            path="$module/build.gradle.kts"
+            for tag in $(git tag --merged HEAD --list "v*" --sort=-version:refname); do
+              if git diff --quiet "$tag" HEAD -- "$path" "$module/src" common; then continue; fi
+              if ! git cat-file -e "$tag:$path" 2>/dev/null; then continue; fi
+              previous=$(git show "$tag:$path" | awk '$1=="versionCode" {print $3; exit}')
+              current=$(awk '$1=="versionCode" {print $3; exit}' "$path")
+              if [ "$current" -le "$previous" ]; then
+                echo "::error::$module versionCode must exceed $previous ($tag)"
+                exit 1
+              fi
+              break
+            done
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

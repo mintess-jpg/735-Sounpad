@@ -30,6 +30,17 @@ class ShareActivity: Activity(){
     private var worker:Thread?=null
     private val mint=Color.rgb(98,230,205)
     private fun dp(n:Int)=(resources.displayMetrics.density*n).toInt()
+    override fun attachBaseContext(base:Context)=super.attachBaseContext(Ui.context(base))
+    override fun onActivityResult(request:Int,result:Int,data:Intent?){
+        super.onActivityResult(request,result,data)
+        if(request==735 && result==RESULT_OK) data?.data?.takeIf(::validPair)?.let{ fill(it) }
+    }
+    private fun fill(uri:Uri){
+        host.setText(uri.getQueryParameter("ip"))
+        fingerprint.setText(uri.getQueryParameter("id"))
+        code.setText(uri.getQueryParameter("code"))
+        status.text=getString(R.string.scanned)
+    }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         val base=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(24),dp(40),dp(24),dp(24)) }
@@ -40,31 +51,35 @@ class ShareActivity: Activity(){
             setPadding(0,dp(12),0,dp(16));base.addView(this)
         }
         title("735 Share",32f)
+        if(intent.action==Intent.ACTION_MAIN)base.addView(Button(this).apply {
+            text=Ui.label(this@ShareActivity)
+            setOnClickListener { if(worker?.isAlive!=true) Ui.choose(this@ShareActivity) }
+        },-1,dp(50))
         status=title("",17f)
         form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;base.addView(this) }
         fun field(s:String)=EditText(this).apply {
             hint=s;isSingleLine=true;inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             form.addView(this,-1,dp(64))
         }
-        host=field("Maşının IP ünvanı")
-        fingerprint=field("Cihaz ID · 12 işarə")
-        code=field("735 Share kodu").apply {inputType=android.text.InputType.TYPE_CLASS_NUMBER}
+        form.addView(Button(this).apply {
+            text=getString(R.string.scan)
+            isAllCaps=false
+            setTextColor(mint)
+            setOnClickListener { startActivityForResult(Intent(this@ShareActivity,ScanActivity::class.java),735) }
+        },-1,dp(54))
+        host=field(getString(R.string.ip))
+        fingerprint=field(getString(R.string.fingerprint))
+        code=field(getString(R.string.share_code)).apply {inputType=android.text.InputType.TYPE_CLASS_NUMBER}
         action=Button(this).apply {
             setTextColor(Color.BLACK);setBackgroundColor(mint);isAllCaps=false
             base.addView(this,-1,dp(56))
             setOnClickListener{if(form.visibility==View.VISIBLE) pair() else send()}
         }
         disconnect=Button(this).apply{
-            text="Bağlantını sil";isAllCaps=false;base.addView(this)
+            text=getString(R.string.forget);isAllCaps=false;base.addView(this)
             setOnClickListener {prefs.edit().clear().apply();host.text.clear();code.text.clear();fingerprint.text.clear();render()}
         }
-        val pair=intent.action==Intent.ACTION_VIEW && intent.data?.scheme=="share735"
-        if(pair){
-            val uri=intent.data!!
-            host.setText(uri.getQueryParameter("ip"))
-            fingerprint.setText(uri.getQueryParameter("id"))
-            code.setText(uri.getQueryParameter("code"))
-        }
+        val pair=intent.action==Intent.ACTION_VIEW && intent.data?.let(::validPair)==true
         val sharing=intent.action==Intent.ACTION_SEND || intent.action==Intent.ACTION_SEND_MULTIPLE
         if(sharing){
             val clips=intent.clipData
@@ -76,7 +91,8 @@ class ShareActivity: Activity(){
             queue.removeAll{it.scheme!="content"}
         }
         render(pair)
-        if(sharing && queue.isEmpty()) status.text="Audio və ya video faylı paylaş. Təkcə link kifayət etmir."
+        if(pair)fill(intent.data!!)
+        if(sharing && queue.isEmpty()) status.text=getString(R.string.file_only)
         else if(sharing && prefs.contains("token")) send()
     }
     private fun render(pair:Boolean=false){
@@ -84,9 +100,20 @@ class ShareActivity: Activity(){
         form.visibility=if(ready) View.GONE else View.VISIBLE
         action.visibility=if(ready && queue.isEmpty()) View.GONE else View.VISIBLE
         disconnect.visibility=if(ready) View.VISIBLE else View.GONE
-        action.text=if(ready) "Göndər" else "Maşına qoşul"
-        status.text=if(ready) "Qoşulub · "+prefs.getString("ip","")+"\n\nQalereyada videonu seç → Paylaş → 735 Share." else
-            "Eyni Wi-Fi şəbəkəsində Sounpad → Telefon → 735 Share bölməsini aç. Kameradan QR kodu oxut və ya məlumatları daxil et."
+        action.text=if(ready) getString(R.string.send) else getString(R.string.pair)
+        status.text=if(ready) getString(R.string.connected)+" · "+prefs.getString("ip","")+"\n\n"+getString(R.string.steps) else
+            getString(R.string.intro)
+    }
+    private fun failure(msg:String?):String = when(msg){
+            "Kod keçərsizdir. Yeni kod al." -> getString(R.string.retry_code)
+            "Yenidən qoşul" -> getString(R.string.retry_pair)
+            "Yaddaşı yoxla və bir az sonra təkrar et" -> getString(R.string.storage)
+            "Səs kanalı tapılmadı" -> getString(R.string.no_audio)
+            "Mono və stereo dəstəklənir" -> getString(R.string.mono)
+            "Səs 250 MB həddini keçir" -> getString(R.string.wav_large)
+            "Səs hissəsi boşdur" -> getString(R.string.empty)
+            "Dekoder cavab vermir" -> getString(R.string.decoder)
+            else -> msg ?: getString(R.string.network)
     }
     private fun runJob(job:()->String){
         action.isEnabled=false;disconnect.isEnabled=false
@@ -98,7 +125,7 @@ class ShareActivity: Activity(){
                 action.isEnabled=true;disconnect.isEnabled=true
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 if(result.isSuccess) render()
-                status.text=result.getOrElse { "Alınmadı · "+(it.message?:"Şəbəkəni yoxla") }
+                status.text=result.getOrElse { getString(R.string.failed)+" · "+failure(it.message) }
             }
         }
     }
@@ -108,7 +135,7 @@ class ShareActivity: Activity(){
         val pin=code.text.toString().trim()
         runJob{
             require(ip.matches(Regex("[0-9.]{7,15}")) && InetAddress.getByName(ip).isSiteLocalAddress)
-            require(id.matches(Regex("[a-f0-9]{12}|[a-f0-9]{64}")) && pin.matches(Regex("[0-9]{6}"))){"Cihaz ID və kodu yoxla"}
+            require(id.matches(Regex("[a-f0-9]{12}|[a-f0-9]{64}")) && pin.matches(Regex("[0-9]{6}"))){getString(R.string.check_id)}
             val token=Link.token()
             connect(ip,id).use { socket ->
                 val full=Link.fingerprint(socket.session.peerCertificates[0])
@@ -118,7 +145,7 @@ class ShareActivity: Activity(){
                 check(reply=="OK"){reply}
                 check(prefs.edit().putString("ip",ip).putString("id",full).putString("token",token).commit())
             }
-            if(queue.isEmpty()) "Qoşuldu. Qalereyada faylı seç → Paylaş → 735 Share." else "Qoşuldu. Faylı göndərmək üçün Göndər düyməsinə toxun."
+            if(queue.isEmpty()) getString(R.string.paired) else getString(R.string.paired_send)
         }
     }
     private fun connect(ip:String,id:String):SSLSocket {
@@ -126,7 +153,7 @@ class ShareActivity: Activity(){
             override fun getAcceptedIssuers()=emptyArray<X509Certificate>()
             override fun checkClientTrusted(chain:Array<X509Certificate>,type:String){throw CertificateException()}
             override fun checkServerTrusted(chain:Array<X509Certificate>,type:String){
-                if(id.length<12 || !Link.fingerprint(chain.first()).startsWith(id)) throw CertificateException("Cihaz ID fərqlidir")
+                if(id.length<12 || !Link.fingerprint(chain.first()).startsWith(id)) throw CertificateException(getString(R.string.wrong_id))
             }
         }
         val tls=SSLContext.getInstance("TLS").apply {init(null,arrayOf<TrustManager>(trust),null)}
@@ -156,7 +183,7 @@ class ShareActivity: Activity(){
             }
         }
         nsd.discoverServices(Link.TYPE,NsdManager.PROTOCOL_DNS_SD,listener)
-        try{return answer.poll(6,TimeUnit.SECONDS)?:error("Maşın tapılmadı. Sounpad və 735 Share qəbulunu aç.")}
+        try{return answer.poll(6,TimeUnit.SECONDS)?:error(getString(R.string.missing))}
         finally{runCatching{nsd.stopServiceDiscovery(listener)}}
     }
     private fun send()=runJob{
@@ -168,12 +195,12 @@ class ShareActivity: Activity(){
             val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{
                 if(it.moveToFirst())it.getString(0) else null
             }?.substringBeforeLast('.')?.take(60)?:"Siqnal"
-            runOnUiThread{status.text="Səs hazırlanır · $name"}
+            runOnUiThread{status.text=getString(R.string.processing)+" · "+name}
             val wav=File.createTempFile("share",".wav",cacheDir)
             val src=File.createTempFile("src",".tmp",cacheDir)
             try{
                 val type=contentResolver.getType(uri).orEmpty()
-                require(type.startsWith("audio/") || type.startsWith("video/")){"Audio və ya video seç"}
+                require(type.startsWith("audio/") || type.startsWith("video/")){getString(R.string.select)}
                 require(uri.authority?.let{packageManager.resolveContentProvider(it,0)?.applicationInfo?.uid}!=android.os.Process.myUid())
                 contentResolver.openInputStream(uri)!!.use { input ->
                     src.outputStream().use { output ->
@@ -183,13 +210,13 @@ class ShareActivity: Activity(){
                             val n=input.read(buf)
                             if(n<0)break
                             total+=n
-                            require(total<=AudioFiles.limit){"Fayl 250 MB-dan böyükdür"}
+                            require(total<=AudioFiles.limit){getString(R.string.large)}
                             output.write(buf,0,n)
                         }
                     }
                 }
                 AudioFiles.decode(src,wav)
-                runOnUiThread{status.text="Göndərilir · $name"}
+                runOnUiThread{status.text=getString(R.string.sending)+" · "+name}
                 val socket=try{connect(prefs.getString("ip","")!!,id)}catch(_:Exception){
                     val ip=discover(id)
                     connect(ip,id).also {prefs.edit().putString("ip",ip).apply()}
@@ -209,7 +236,7 @@ class ShareActivity: Activity(){
                 queue.removeAt(0)
             }finally{src.delete();wav.delete()}
         }
-        "Maşına əlavə olundu\n"+done.joinToString("\n")
+        getString(R.string.added)+"\n"+done.joinToString("\n")
     }
     override fun onDestroy(){worker?.interrupt();super.onDestroy()}
 }

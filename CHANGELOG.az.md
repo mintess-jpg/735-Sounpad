@@ -1,0 +1,15 @@
+[English](CHANGELOG.md) · [Azərbaycanca](CHANGELOG.az.md) · [Русский](CHANGELOG.ru.md)
+
+# Dəyişikliklər
+
+## Sounpad 2.0.1 (7) · Share 1.1 (2)
+
+Avtomobil idarəetmə elementləri böyüdü. Piklərdən sonra səs daha tez bərpa olunur, Sound Check daha az zəiflədir. Qəbul istəyə bağlıdır. Share-də daxili QR skanı və əl ilə qoşulma var. Hər iki tətbiq ingilis, Azərbaycan və rus dillərini dəstəkləyir.
+
+## Sounpad 2.0 (6) · Share 1.0 (1)
+
+Telefondan göndərmə, kəsmə, paketlər, basılı saxlayaraq oxutma, düymə tərtibatı, sürükləmə, Sound Check, temalar və üzən pult əlavə edildi.
+
+## Sounpad 1.3.1 (5)
+
+Avtomobil interfeysi, tətbiq ikonu və veb pult yeniləndi.

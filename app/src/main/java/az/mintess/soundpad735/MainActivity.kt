@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
     )
     private var usageName = DEFAULT_USAGE
 
+    override fun attachBaseContext(base:Context)=super.attachBaseContext(az.mintess.audio.Ui.context(base,true))
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -264,7 +265,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.refreshBtn).setOnClickListener {
             refreshDevices()
-            toast("Çıxışlar yeniləndi (${devices.size})")
+            toast(getString(R.string.updated)+" ("+devices.size+")")
         }
 
         stopBtn.setOnClickListener { stopPlayback() }
@@ -272,7 +273,7 @@ class MainActivity : AppCompatActivity() {
         updateNowPlaying()
     }
 
-    private fun boostText(db: Int) = if (db <= 0) "Söndürülüb" else "+$db dB"
+    private fun boostText(db: Int) = if (db <= 0) getString(R.string.off) else "+$db dB"
 
     private fun toast(msg: String) {
         Snackbar.make(root, msg, Snackbar.LENGTH_LONG).show()
@@ -302,7 +303,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshDevices() {
         devices = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList()
-        val names = mutableListOf("Avtomatik (default)")
+        val names = mutableListOf(getString(R.string.automatic))
         names += devices.map { d ->
             val addr = addrOf(d)
             "${d.productName} · ${typeName(d.type)} · id ${d.id}" + (if (addr.isNotEmpty()) " · $addr" else "")
@@ -328,20 +329,20 @@ class MainActivity : AppCompatActivity() {
         all.forEach { analyze(it) }
         val starred = pageIndex == 1
         val files = if (starred) all.filter { it.name in favorites } else all
-        soundsTitle.text = (if (starred) "FAVORİTLƏR" else "SƏSLƏR") + "   /   " + files.size
+        soundsTitle.text = (if (starred) getString(R.string.fav_header) else getString(R.string.sounds_header)) + "   /   " + files.size
         findViewById<MaterialButton>(R.id.edit).apply {
             visibility = if (files.isEmpty()) View.INVISIBLE else View.VISIBLE
-            text = if (editing) "Hazır" else "Düzəlt"
+            text = if (editing) getString(R.string.done) else getString(R.string.edit)
             this@MainActivity.findViewById<TextView>(R.id.editHelp).visibility=if(editing)View.VISIBLE else View.GONE
         }
         findViewById<View>(R.id.emptyPanel).visibility = if (files.isEmpty()) View.VISIBLE else View.GONE
-        emptyText.text = if (starred) "Favorit seçilməyib" else "İlk səsini əlavə et"
+        emptyText.text = if (starred) getString(R.string.no_favs) else getString(R.string.first)
         findViewById<TextView>(R.id.emptyHint).text = if (starred)
-            "Səsin üzərindəki ulduza toxun." else "Telefonundan audio və ya video göndər."
+            getString(R.string.star_hint) else getString(R.string.send_hint)
         findViewById<MaterialButton>(R.id.addFiles).text = when {
-            starred -> "Səslərə bax"
-            server?.running == true -> "QR kodu göstər"
-            else -> "Telefonu qoş"
+            starred -> getString(R.string.see_sounds)
+            server?.running == true -> getString(R.string.show_qr)
+            else -> getString(R.string.connect)
         }
         val inflater = LayoutInflater.from(this)
         val density = resources.displayMetrics.density
@@ -362,7 +363,7 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<TextView>(R.id.number).setTextColor(padTone)
             item.findViewById<ImageView>(R.id.icon).setColorFilter(padTone)
             if(prefs.getInt("color:"+f.name,0)>0)item.strokeColor=padTone
-            item.findViewById<TextView>(R.id.number).text = if (isPlaying) "OXUNUR" else (index + 1).toString().padStart(2, '0')
+            item.findViewById<TextView>(R.id.number).text = if (isPlaying) getString(R.string.playing) else (index + 1).toString().padStart(2, '0')
             item.findViewById<View>(R.id.star).visibility = if (editing) View.GONE else View.VISIBLE
             item.findViewById<View>(R.id.del).visibility = if (editing) View.VISIBLE else View.GONE
             item.findViewById<TextView>(R.id.meta).text =
@@ -377,20 +378,20 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<ImageView>(R.id.star).apply {
                 val fav = f.name in favorites
                 setImageResource(if (fav) R.drawable.star_on else R.drawable.star_off)
-                contentDescription = if (fav) "Favoritlərdən çıxar" else "Favoritlərə əlavə et"
+                contentDescription = if (fav) getString(R.string.unstar) else getString(R.string.star)
                 setOnClickListener { toggleStar(f.name) }
             }
             wirePad(item,f)
             item.findViewById<MaterialButton>(R.id.del).setOnClickListener {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("Silinsin?")
+                    .setTitle(getString(R.string.confirm_delete))
                     .setMessage(f.name)
-                    .setNegativeButton("Ləğv et", null)
-                    .setPositiveButton("Sil") { _, _ ->
+                    .setNegativeButton(getString(R.string.cancel), null)
+                    .setPositiveButton(getString(R.string.delete)) { _, _ ->
                         if (playingFile?.absolutePath == f.absolutePath) stopPlayback()
                         if (f.delete()) {
                             val editor=prefs.edit()
-                            listOf("level:","order:","label:","color:","icon:").forEach{editor.remove(it+f.name)}
+                            listOf("level2:","order:","label:","color:","icon:").forEach{editor.remove(it+f.name)}
                             editor.apply()
                             if(f.name in favorites)toggleStar(f.name)
                             hideOverlay()
@@ -428,12 +429,12 @@ class MainActivity : AppCompatActivity() {
             onProgress = { pos, dur ->
                 if (player === p && dur > 0) {
                     progress.setProgressCompat(((pos % dur) * 1000 / dur).toInt(), true)
-                    if (!p.routedOk) toastOnce("Bu çıxışa yönləndirmək alınmadı (ok=false)")
+                    if (!p.routedOk) toastOnce(getString(R.string.route_error))
                 }
             },
             onFinished = { err ->
                 if (player === p) {
-                    if (err != null) toast("Oxuma xətası: $err")
+                    if (err != null) toast(getString(R.string.read_error)+" · "+err)
                     stopPlayback()
                 }
             }
@@ -466,7 +467,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateNowPlaying() {
         val f = playingFile
-        nowPlaying.text = if (f != null && player != null) "▶ ${title(f)}  ·  $usageName" else "Hazırdır  ·  $usageName"
+        nowPlaying.text = if (f != null && player != null) "▶ ${title(f)}  ·  $usageName" else getString(R.string.ready)+"  ·  "+usageName
         stopBtn.isEnabled = player != null
         stopBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (player == null) R.color.alarm else R.color.danger))
         val tone = getColor(if (player == null) R.color.danger else R.color.ink)
@@ -508,11 +509,11 @@ class MainActivity : AppCompatActivity() {
                     setImageBitmap(android.graphics.Bitmap.createBitmap(pixels, 420, 420, android.graphics.Bitmap.Config.ARGB_8888))
                     visibility = View.VISIBLE
                 }
-                serverStatus.text = "Telefonun kamerası ilə QR kodu oxut."
+                serverStatus.text = getString(R.string.scan_browser)
             } catch (e: Exception) {
                 server?.stop()
                 server = null
-                serverStatus.text = "Server açılmadı: ${e.message}"
+                serverStatus.text = getString(R.string.server_error)+" · "+e.message
                 serverSwitch.isChecked = false
             }
         } else {
@@ -521,7 +522,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<ImageView>(R.id.qr).visibility = View.GONE
             serverUrl.visibility = View.GONE
             pinText.visibility = View.GONE
-            serverStatus.text = "Telefonu eyni Wi-Fi şəbəkəsinə qoş və pultu aktiv et."
+            serverStatus.text = getString(R.string.server_off)
         }
     }
 
@@ -551,6 +552,10 @@ class MainActivity : AppCompatActivity() {
     private fun tint(v:MaterialButton) { v.setTextColor(accent) }
 
     private fun initTools() {
+        findViewById<MaterialButton>(R.id.language).apply {
+            text=az.mintess.audio.Ui.label(this@MainActivity)
+            setOnClickListener { az.mintess.audio.Ui.choose(this@MainActivity) }
+        }
         tint(findViewById(R.id.edit))
         tint(findViewById(R.id.packs))
         tint(findViewById(R.id.refreshBtn))
@@ -562,9 +567,9 @@ class MainActivity : AppCompatActivity() {
             findViewById<MaterialButton>(id).backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
         }
         findViewById<MaterialButton>(R.id.themeBtn).apply {
-            text="Tema · "+themes[prefs.getInt("theme",0)]
+            text=getString(R.string.theme)+" · "+themes[prefs.getInt("theme",0)]
             setOnClickListener {
-                MaterialAlertDialogBuilder(this@MainActivity).setTitle("Tema").setItems(themes){_,i->
+                MaterialAlertDialogBuilder(this@MainActivity).setTitle(getString(R.string.theme)).setItems(themes){_,i->
                     prefs.edit().putInt("theme",i).apply()
                     recreate()
                 }.show()
@@ -584,7 +589,7 @@ class MainActivity : AppCompatActivity() {
         toggle(R.id.sharing,"receiving"){startReceiver(it)}
         findViewById<View>(R.id.pairPhone).setOnClickListener {
             val r=receiver
-            if(r==null || r.id.isBlank()) toast("Əvvəlcə 735 Share qəbulunu aktiv et")
+            if(r==null || r.id.isBlank()) toast(getString(R.string.enable))
             else {
                 r.invite()
                 receiverMessage=""
@@ -600,28 +605,29 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.packs).setOnClickListener { packs() }
         findViewById<View>(R.id.floatBtn).setOnClickListener { overlay() }
-        if(prefs.getBoolean("receiving",false)) startReceiver(true)
+        if(prefs.getBoolean("receiving",false)) startReceiver(true) else displayPair()
     }
 
     private fun displayPair(){
         val r=receiver
+        findViewById<View>(R.id.shareDetails).visibility=if(r==null) View.GONE else View.VISIBLE
         val view=findViewById<ImageView>(R.id.shareQr)
         val status=findViewById<TextView>(R.id.shareState)
         view.visibility=View.GONE
         status.text=when {
             receiverMessage.isNotEmpty()->receiverMessage
-            r==null -> "Qəbul bağlıdır"
-            r.id.isEmpty() -> "Hazırlanır…"
-            r.code.isEmpty() || r.expired() -> if(r.paired) "Telefon qoşulub · Qəbul aktivdir" else "Telefonu qoşmaq üçün yeni kod al."
+            r==null -> getString(R.string.disabled)
+            r.id.isEmpty() -> getString(R.string.preparing)
+            r.code.isEmpty() || r.expired() -> if(r.paired) getString(R.string.paired) else getString(R.string.new_code)
             else -> {
                 val ip=localIp()
-                if(ip.contains('?')) return run { status.text="Wi-Fi şəbəkəsinə qoşul və yeni kod al." }
+                if(ip.contains('?')) return run { status.text=getString(R.string.wifi) }
                 val url="share735://pair?ip="+ip+"&id="+r.id+"&code="+r.code
                 val q=com.google.zxing.qrcode.QRCodeWriter().encode(url,com.google.zxing.BarcodeFormat.QR_CODE,500,500)
                 val pixels=IntArray(250000){if(q[it%500,it/500]) -16777216 else -1}
                 view.setImageBitmap(android.graphics.Bitmap.createBitmap(pixels,500,500,android.graphics.Bitmap.Config.ARGB_8888))
                 view.visibility=View.VISIBLE
-                "IP  "+ip+"\nCihaz ID  "+r.id.take(12)+"\nKod  "+r.code+"  ·  3 dəq"
+                "IP  "+ip+"\n"+getString(R.string.device_id)+"  "+r.id.take(12)+"\n"+getString(R.string.code)+"  "+r.code+"  ·  "+getString(R.string.minutes)
             }
         }
     }
@@ -639,7 +645,7 @@ class MainActivity : AppCompatActivity() {
             }
             receiver=r
             r.start { msg->runOnUiThread {
-                if(receiver===r){receiverMessage="Qəbul xətası · "+msg;displayPair()}
+                if(receiver===r){receiverMessage=getString(R.string.receiver_error)+" · "+msg;displayPair()}
             }}
         }
         displayPair()
@@ -647,7 +653,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun editPad(f:File){
         val box=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(40,8,40,8)}
-        val name=android.widget.EditText(this).apply {setText(title(f));hint="Düymənin adı";isSingleLine=true}
+        val name=android.widget.EditText(this).apply {setText(title(f));hint=getString(R.string.pad_name);isSingleLine=true}
         box.addView(name)
         fun picker(values:Array<String>,key:String):android.widget.Spinner {
             val spinner=android.widget.Spinner(this)
@@ -656,17 +662,17 @@ class MainActivity : AppCompatActivity() {
             box.addView(spinner,-1,(52*resources.displayMetrics.density).toInt())
             return spinner
         }
-        val icon=picker(symbols.copyOf().apply{this[0]="İkonsuz"},"icon:")
-        val color=picker(arrayOf("Tema rəngi","Firuzəyi","Kəhrəba","Mavi","Ağ"),"color:")
-        MaterialAlertDialogBuilder(this).setTitle("Düyməni düzəlt")
+        val icon=picker(symbols.copyOf().apply{this[0]=getString(R.string.no_icon)},"icon:")
+        val color=picker(arrayOf(getString(R.string.theme_color),getString(R.string.mint),getString(R.string.amber),getString(R.string.blue),getString(R.string.white)),"color:")
+        MaterialAlertDialogBuilder(this).setTitle(getString(R.string.edit_pad))
             .setView(ScrollView(this).apply{addView(box)})
-            .setNeutralButton("Səsi kəs"){_,_->cut(f)}
-            .setPositiveButton("Saxla"){_,_->
+            .setNeutralButton(getString(R.string.trim)){_,_->cut(f)}
+            .setPositiveButton(getString(R.string.save)){_,_->
                 prefs.edit().putString("label:"+f.name,name.text.toString().trim().take(60).ifEmpty{f.nameWithoutExtension})
                     .putInt("icon:"+f.name,icon.selectedItemPosition)
                     .putInt("color:"+f.name,color.selectedItemPosition).apply()
                 refreshList()
-            }.setNegativeButton("Ləğv et",null).show()
+            }.setNegativeButton(getString(R.string.cancel),null).show()
     }
 
     private fun cut(f:File){
@@ -675,7 +681,7 @@ class MainActivity : AppCompatActivity() {
             meta.setDataSource(f.path)
             meta.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0L
         }catch(_:Exception){0L}finally{runCatching{meta.release()}}
-        if(ms<2){toast("Müddət oxunmadı");return}
+        if(ms<2){toast(getString(R.string.duration));return}
         val container=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(40,12,40,12)}
         val caption=TextView(this).apply{textSize=17f}
         container.addView(caption)
@@ -683,16 +689,16 @@ class MainActivity : AppCompatActivity() {
             valueFrom=0f;valueTo=ms/1000f;values=listOf(0f,valueTo)
             setLabelFormatter{String.format(Locale.US,"%.2f s",it)}
         }
-        fun show(){caption.text=String.format(Locale.US,"%.2f – %.2f saniyə",slider.values[0],slider.values[1])}
+        fun show(){caption.text=String.format(Locale.US,"%.2f – %.2f "+getString(R.string.seconds),slider.values[0],slider.values[1])}
         slider.addOnChangeListener{_,_,_->show()}
         show()
         container.addView(slider)
-        MaterialAlertDialogBuilder(this).setTitle("Səsi kəs").setView(container)
-            .setNegativeButton("Ləğv et",null).setPositiveButton("Surətini saxla"){_,_->
+        MaterialAlertDialogBuilder(this).setTitle(getString(R.string.trim)).setView(container)
+            .setNegativeButton(getString(R.string.cancel),null).setPositiveButton(getString(R.string.copy)){_,_->
                 val a=(slider.values[0]*1000).toLong()
                 val b=(slider.values[1]*1000).toLong()
-                if(b<=a){toast("Aralıq seç");return@setPositiveButton}
-                toast("Hissə hazırlanır…")
+                if(b<=a){toast(getString(R.string.range));return@setPositiveButton}
+                toast(getString(R.string.trimming))
                 background.execute {
                     val result=runCatching {
                         val tmp=File.createTempFile("cut",".wav",filesDir)
@@ -702,22 +708,22 @@ class MainActivity : AppCompatActivity() {
                             check(tmp.renameTo(target))
                         }finally{tmp.delete()}
                     }
-                    runOnUiThread {if(!isDestroyed){refreshList();toast(if(result.isSuccess)"Hissə əlavə olundu" else "Kəsmək alınmadı")}}
+                    runOnUiThread {if(!isDestroyed){refreshList();toast(if(result.isSuccess)getString(R.string.trimmed) else getString(R.string.trim_failed))}}
                 }
             }.show()
     }
 
     private fun adjusted(value:Float,f:File?=playingFile):Float {
         if(f==null || !prefs.getBoolean("balance",false))return value
-        return value+prefs.getFloat("level:"+f.name,0f)
+        return (value + prefs.getFloat("level2:"+f.name,0f)).coerceIn(0f,30f)
     }
     private fun analyze(f:File){
-        val key="level:"+f.name
+        val key="level2:"+f.name
         if(!prefs.getBoolean("balance",false)||prefs.contains(key)||!analyzing.add(key))return
         background.execute {
             val level=runCatching {
                 val rms=az.mintess.audio.AudioFiles.decode(f,null)
-                if(rms<0.0001)0f else (20*kotlin.math.log10(0.13/rms)).toFloat().coerceIn(-12f,9f)
+                if(rms<0.0001)0f else (20*kotlin.math.log10(0.23/rms)).toFloat().coerceIn(-3f,12f)
             }.getOrNull()
             runOnUiThread {
                 analyzing.remove(key)
@@ -739,11 +745,11 @@ class MainActivity : AppCompatActivity() {
             runCatching {
                 startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+packageName)))
             }
-            toast("İcazə verdikdən sonra düyməyə yenidən toxun")
+            toast(getString(R.string.permit))
             return
         }
         val files=sounds().sortedByDescending { it.name in favorites }.take(3)
-        if(files.isEmpty()){toast("Əvvəlcə səs əlavə et");return}
+        if(files.isEmpty()){toast(getString(R.string.add_first));return}
         val bar=LinearLayout(this).apply { setBackgroundColor(getColor(R.color.panel)) }
         val type=if(Build.VERSION.SDK_INT>=26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else android.view.WindowManager.LayoutParams.TYPE_PHONE
@@ -762,7 +768,7 @@ class MainActivity : AppCompatActivity() {
             return v
         }
         var dx=0f;var dy=0f
-        key("⠿","Daşı",accent){}.setOnTouchListener{_,event->
+        key("⠿",getString(R.string.move),accent){}.setOnTouchListener{_,event->
             when(event.actionMasked){
                 0->{dx=event.rawX-lp.x;dy=event.rawY-lp.y}
                 2->{lp.x=(event.rawX-dx).toInt();lp.y=(event.rawY-dy).toInt();windowManager.updateViewLayout(bar,lp)}
@@ -772,20 +778,20 @@ class MainActivity : AppCompatActivity() {
         files.forEachIndexed{i,f->
             key((i+1).toString(),title(f),accent){if(f.exists())play(f)}
         }
-        key("■","Dayandır",getColor(R.color.danger)){stopPlayback()}
-        key("×","Bağla",getColor(R.color.paper)){stopPlayback();hideOverlay()}
-        runCatching{windowManager.addView(bar,lp);floating=bar}.onFailure{toast("Pəncərə açıla bilmədi")}
+        key("■",getString(R.string.stop_one),getColor(R.color.danger)){stopPlayback()}
+        key("×",getString(R.string.close),getColor(R.color.paper)){stopPlayback();hideOverlay()}
+        runCatching{windowManager.addView(bar,lp);floating=bar}.onFailure{toast(getString(R.string.window_error))}
     }
 
     private fun packs(){
-        val groups=arrayOf("Qısa siqnallar","Elektron effektlər")
-        MaterialAlertDialogBuilder(this).setTitle("Səs paketləri").setItems(groups){_,i->
+        val groups=arrayOf(getString(R.string.short_sounds),getString(R.string.fx))
+        MaterialAlertDialogBuilder(this).setTitle(getString(R.string.pack_title)).setItems(groups){_,i->
             background.execute {
                 val result=runCatching { SignalPack.install(i,soundsDir) }
                 runOnUiThread {
                     if(!isDestroyed){
                         showPage(0)
-                        toast(result.fold({if(it==0)"Paket artıq quraşdırılıb" else "Əlavə olunan səs sayı · "+it},{"Paket quraşdırılmadı"}))
+                        toast(result.fold({if(it==0)getString(R.string.installed) else getString(R.string.count_added)+" · "+it},{getString(R.string.pack_error)}))
                     }
                 }
             }

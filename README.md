@@ -1,56 +1,43 @@
-<p align="center">
-  <img src="app/src/main/res/drawable-nodpi/logo.png" width="124" alt="735 Sounpad">
-</p>
+[English](README.md) · [Azərbaycanca](README.az.md) · [Русский](README.ru.md) · [Changelog](CHANGELOG.md)
 
-<h1 align="center">735 Sounpad</h1>
+<img src="app/src/main/res/drawable-nodpi/logo.png" width="108" alt="735 Sounpad">
 
-<p align="center">Changan avtomobillərinin Android multimedia ekranı üçün səs paneli</p>
-## 735 Sounpad 2.0 və 735 Share 1.0
+# 735 Sounpad
 
-Android avtomobil ekranına yalnız Sounpad, Android telefona yalnız Share quraşdırılır. İlk qoşulmanı parkda et.
+Android soundboard for the car and an optional Android companion for the phone.
 
-1. Cihazları eyni yerli Wi-Fi şəbəkəsinə qoş. Sounpad → Telefon → 735 Share · Qəbul funksiyasını aktivləşdir.
-2. Telefonu qoş · Yeni kod seç. QR kodu telefonun kamerası ilə oxut. Kamera tətbiqi açmırsa Share-də IP, 12 işarəli cihaz ID və altırəqəmli kodu daxil et. Qoşulmanı təsdiqlə. Kod 3 dəqiqəlikdir.
-3. Sounpad açıq, qəbul aktiv olarkən Qalereya → Paylaş → 735 Share seç. Göndəriş bitənə qədər Share ekranını açıq saxla. Web Remote tələb edilmir.
-4. Səs WAV kimi saxlanır, avtomatik oxudulmur. Yalnız cihazın dekoderinin dəstəklədiyi mono və stereo audio/video faylları göndərilir. Giriş faylı və çıxış WAV üçün ayrı-ayrılıqda 250 MiB həddi var. Sosial şəbəkə linkləri dəstəklənmir.
+## Installation
 
-Bir telefon yadda qalır. Yeni qoşulma köhnə telefonun icazəsini əvəzləyir. Şəbəkə ünvanı dəyişdikdə mDNS ilə yenidən axtarılır. Şəbəkə cihazları bir-birindən təcrid edirsə əlaqə qurulmur. Telefon bölməsində icazəni ləğv etmək mümkündür.
+- Car · [735 Sounpad 2.0.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Sounpad-2.0.1.apk)
+- Phone · [735 Share 1.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Share-1.1.apk)
 
-### İdarəetmə
+Android 7 or later. Install only Sounpad on the head unit. Share is optional. These test APKs use the same signing keys as the previous local builds. An update requires the same package and signer. If you re-signed the installed APK in 735 Connect, use that same key again.
 
-- Səslər → Paketlər bölməsində iki yerli paket və altı siqnal var.
-- Düzəlt rejimində düyməyə toxunaraq ad, rəng, ikon və səs aralığını seç. Kəsilən hissə ayrıca WAV kimi saxlanır. Sıralamaq üçün düyməni basılı saxlayıb sürüklə.
-- Mikser bölməsində basılı saxlayaraq oxutma, Sound Check, dörd rəng mövzusu və üzən pult var. Sound Check orta kvadratik səviyyəyə görə avtomatik düzəliş edir. Üzən pult üçün digər tətbiqlər üzərində göstərmə icazəsi lazımdır. Pult əvvəlcə favoritlərdən olmaqla ilk üç səsi göstərir.
-- Hər iki tətbiqi yığmaq üçün JDK 17, SDK 34 və Gradle 8.7 ilə gradle assembleDebug əmrini icra et. APK-lar app və share modullarının build/outputs/apk/debug qovluqlarındadır.
+## Send without Share
 
-## Brauzerlə qoşulma
-1. Avtomobili park et. Multimedia ekranında tətbiqi aç və səsi aşağı səviyyəyə gətir.
-2. Telefonu və multimedia sistemini eyni etibarlı Wi-Fi şəbəkəsinə qoş.
-3. **Telefon** bölməsində **Web Remote** funksiyasını aktiv et. Telefonun kamerası ilə QR kodu oxut və ya ekrandakı ünvanı brauzerdə açıb altırəqəmli PIN-i daxil et.
-4. Bir və ya bir neçə fayl seç. AAC səsli MP4 və MOV videolarından səs avtomatik çıxarılır. Hər fayl üçün hədd 250 MiB-dir.
-5. **Səslər** bölməsində oxutmaq üçün düyməyə, favoritə əlavə etmək üçün ulduza toxun. **STOP ALL** oxutmanı dayandırır.
+While parked, connect both devices to the same trusted Wi-Fi. In Sounpad open **Phone → Web Remote**, scan the browser QR code or enter the address and PIN. Upload audio or an MP4/MOV with AAC audio. Web Remote uses local HTTP. Switch it off when done.
 
-Pult lokal HTTP bağlantısından istifadə edir. İşi bitirdikdə onu söndür.
+## Pair once with 735 Share
 
-## Səs və çıxış
+Enable **Phone → 735 Share** and generate a code. On the phone open Share, tap **Scan QR code**, allow camera access and scan the Share code. Check the details and tap **Pair with car**. Alternatively enter the IP address, 12-character ID and six-digit code. The code expires after three minutes. Pairing replaces the previous phone. Revoke access in Phone.
 
-**Mikser** bölməsində çıxış cihazını, səs rejimini, təkrarı və Smart Boost səviyyəsini seç. Smart Boost zəif hissələri gücləndirir və pikləri məhdudlaşdırır. Xırıltı eşidirsənsə gücləndirməni azalt.
+Keep Sounpad open and receiving on the same network. Choose a file in Gallery → Share → 735 Share. The phone decodes supported mono or stereo media to WAV and sends it over TLS. Files are saved without playing. Links are unsupported. Each input and WAV is limited to 250 MiB. If the address changes, discovery uses mDNS. Client isolation can prevent connections.
 
-Tətbiq hər açılışda **ALARM** rejimi ilə başlayır. Səsin xarici dinamikə yönləndirilməsi avtomobilin modelindən və proqram təminatından asılıdır. Zavodun piyada xəbərdarlıq sistemini aktiv saxla.
+## Controls
 
-## Quraşdırma
+Tap a pad to play or stop. Use the star for favorites. In Edit, tap to rename, recolor, change the icon or trim a copy. Hold and drag to reorder. Packs installs six signals in two groups.
 
-- Android 7.0 və daha yeni versiyalar. Paket adı `az.mintess.soundpad735`.
-- 2.0 sınaq açarı ilə imzalanıb. 1.3.1 ilə eyni imzanı daşıyır. Köhnə FiFa quraşdırmalarından səslər avtomatik köçürülmür.
-- GitHub Actions hər təmiz mühitdə ayrıca sınaq açarı yarada bilər. Yeniləmələr üçün eyni imzalı APK-lardan istifadə et.
+Mixer includes Smart Boost, Sound Check, hold to play, looping, output, four themes and a floating remote for up to three pads with favorites first. The overlay needs permission. Start at low volume. ALARM is the startup audio mode. External speaker routing depends on the vehicle. Keep the factory pedestrian warning system active.
 
-## Lokal yığma
+Both apps follow the system language initially. English is the fallback. Change EN/AZ/RU in Mixer or the Share home screen.
 
-JDK 17, Gradle 8.7 və Android SDK 34 quraşdırılmış mühitdə layihənin kök qovluğunda bu əmri işə sal.
+## Build
 
-```sh
-gradle assembleDebug
-```
+Use JDK 17, Android SDK 34 and Gradle 8.7. Run the following command from the repository root.
 
-APK `app/build/outputs/apk/debug/app-debug.apk` yolunda yaranır. Əsas Android kodu [Kotlin qovluğundadır](app/src/main/java/az/mintess/soundpad735). Telefon pultu [remote.html](app/src/main/assets/remote.html) faylındadır.
+    gradle assembleDebug
 
+- app/build/outputs/apk/debug/app-debug.apk
+- share/build/outputs/apk/debug/share-debug.apk
+
+CI builds may use a different debug key. Increase each changed app’s versionCode before publishing.
