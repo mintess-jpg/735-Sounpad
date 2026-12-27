@@ -5,8 +5,14 @@ import kotlin.math.*
 import az.mintess.audio.AudioFiles
 
 object SignalPack {
+    // The on-disk names are stable identifiers for existing favorites and pad settings.
+    private val names=listOf("Qısa impuls","İki impuls","Yumşaq ton","Dalğa","Eniş","Klik")
+    private val labels=intArrayOf(R.string.pulse,R.string.double_pulse,R.string.soft_tone,R.string.wave,R.string.fall,R.string.click)
+    fun label(file:File,context:android.content.Context):String? {
+        val index=names.indexOfFirst { file.name=="735 · $it.wav" }
+        return if(index<0)null else "735 · "+context.getString(labels[index])
+    }
     fun install(group:Int,dir:File):Int {
-        val names=listOf("Qısa impuls","İki impuls","Yumşaq ton","Dalğa","Eniş","Klik")
         var added=0
         for(i in group*3..group*3+2){
             val dest=File(dir,"735 · "+names[i]+".wav")

@@ -26,7 +26,7 @@
     <string name="wrong_qr">Нужен код 735 Share, а не Web Remote.</string>
     <string name="manual">Ввести вручную</string>
     <string name="camera_error">Камера недоступна. Проверьте разрешение или введите данные вручную.</string>
-    <string name="scanned">Код считан. Проверьте данные и подключитесь.</string>
+    <string name="scanned">Код считан. Проверьте данные и нажмите «Подключить».</string>
     <string name="retry_code">Неверный код. Получите новый.</string>
     <string name="retry_pair">Подключитесь снова</string>
     <string name="storage">Проверьте память и повторите</string>
@@ -35,4 +35,14 @@
     <string name="wav_large">Аудио превышает 250 МБ</string>
     <string name="empty">Пустой фрагмент</string>
     <string name="decoder">Декодер не отвечает</string>
+    <string name="setup_heading">ПОДКЛЮЧЕНИЕ</string>
+    <string name="paired_heading">ПОДКЛЮЧЁННЫЙ АВТОМОБИЛЬ</string>
+    <string name="pairing">ПОДКЛЮЧЕНИЕ…</string>
+    <string name="transferring">ПЕРЕДАЧА ФАЙЛОВ</string>
+    <string name="cancel">Отмена</string>
+    <string name="forget_question">Забыть этот автомобиль?</string>
+    <string name="invalid_ip">Введите локальный IP-адрес с экрана Sounpad.</string>
+    <string name="unsupported">Этот формат не поддерживается.</string>
+    <string name="file_unavailable">Не удалось открыть файл. Поделитесь им снова.</string>
+    <string name="default_sound">Звук</string>
 </resources>

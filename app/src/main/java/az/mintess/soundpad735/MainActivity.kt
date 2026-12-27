@@ -282,19 +282,19 @@ class MainActivity : AppCompatActivity() {
     // ---------- Çıxış cihazları ----------
 
     private fun typeName(t: Int): String = when (t) {
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "builtin speaker"
-        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"
-        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bluetooth a2dp"
-        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bluetooth sco"
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "wired headphones"
-        AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired headset"
-        AudioDeviceInfo.TYPE_USB_DEVICE -> "usb device"
-        AudioDeviceInfo.TYPE_USB_HEADSET -> "usb headset"
-        AudioDeviceInfo.TYPE_LINE_ANALOG -> "line analog"
-        AudioDeviceInfo.TYPE_AUX_LINE -> "aux line"
-        AudioDeviceInfo.TYPE_BUS -> "bus"
-        AudioDeviceInfo.TYPE_TELEPHONY -> "telephony"
-        else -> "type $t"
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> getString(R.string.out_speaker)
+        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> getString(R.string.out_ear)
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth A2DP"
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> getString(R.string.out_phones)
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> getString(R.string.out_headset)
+        AudioDeviceInfo.TYPE_USB_DEVICE -> getString(R.string.out_usb)
+        AudioDeviceInfo.TYPE_USB_HEADSET -> getString(R.string.out_usb_headset)
+        AudioDeviceInfo.TYPE_LINE_ANALOG -> getString(R.string.out_line)
+        AudioDeviceInfo.TYPE_AUX_LINE -> getString(R.string.out_aux)
+        AudioDeviceInfo.TYPE_BUS -> getString(R.string.out_bus)
+        AudioDeviceInfo.TYPE_TELEPHONY -> getString(R.string.out_call)
+        else -> getString(R.string.out_other,t)
     }
 
     private fun addrOf(d: AudioDeviceInfo) = if (Build.VERSION.SDK_INT >= 28) d.address ?: "" else ""
@@ -306,7 +306,7 @@ class MainActivity : AppCompatActivity() {
         val names = mutableListOf(getString(R.string.automatic))
         names += devices.map { d ->
             val addr = addrOf(d)
-            "${d.productName} · ${typeName(d.type)} · id ${d.id}" + (if (addr.isNotEmpty()) " · $addr" else "")
+            "${d.productName} · ${typeName(d.type)} · ID ${d.id}" + (if (addr.isNotEmpty()) " · $addr" else "")
         }
         deviceDropdown.setSimpleItems(names.toTypedArray())
         val savedKey = prefs.getString(K_DEVICE, "") ?: ""
@@ -385,7 +385,7 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<MaterialButton>(R.id.del).setOnClickListener {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(getString(R.string.confirm_delete))
-                    .setMessage(f.name)
+                    .setMessage(title(f))
                     .setNegativeButton(getString(R.string.cancel), null)
                     .setPositiveButton(getString(R.string.delete)) { _, _ ->
                         if (playingFile?.absolutePath == f.absolutePath) stopPlayback()
@@ -434,7 +434,11 @@ class MainActivity : AppCompatActivity() {
             },
             onFinished = { err ->
                 if (player === p) {
-                    if (err != null) toast(getString(R.string.read_error)+" · "+err)
+                    if (err != null) toast(getString(when(err) {
+                        "NO_AUDIO" -> R.string.audio_missing
+                        "CHANNELS" -> R.string.audio_channels
+                        else -> R.string.read_error
+                    }))
                     stopPlayback()
                 }
             }
@@ -467,7 +471,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateNowPlaying() {
         val f = playingFile
-        nowPlaying.text = if (f != null && player != null) "▶ ${title(f)}  ·  $usageName" else getString(R.string.ready)+"  ·  "+usageName
+        val mode=usageGroup.findViewWithTag<Chip>(usageName)?.text ?: usageName
+        nowPlaying.text = if (f != null && player != null) "▶ ${title(f)}  ·  $mode" else getString(R.string.ready)+"  ·  "+mode
         stopBtn.isEnabled = player != null
         stopBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (player == null) R.color.alarm else R.color.danger))
         val tone = getColor(if (player == null) R.color.danger else R.color.ink)
@@ -513,7 +518,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 server?.stop()
                 server = null
-                serverStatus.text = getString(R.string.server_error)+" · "+e.message
+                serverStatus.text = getString(R.string.server_error)
                 serverSwitch.isChecked = false
             }
         } else {
@@ -544,11 +549,12 @@ class MainActivity : AppCompatActivity() {
     private val background = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val analyzing = mutableSetOf<String>()
     private val tones = listOf(0xFF62E6CD,0xFFFFBF66,0xFF86CEFF,0xFFE8EDF2).map { it.toInt() }
-    private val themes = arrayOf("Dark Mint","Amber","Ice Blue","Monochrome")
+    private val themes get() = arrayOf(getString(R.string.dark_mint),getString(R.string.amber),getString(R.string.ice_blue),getString(R.string.mono_theme))
     private val symbols = arrayOf("", "◆", "●", "♫", "▲", "✦", "■")
     private val accent get() = tones[prefs.getInt("theme",0)]
     private val wash get() = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ink),accent,0.16f)
-    private fun title(f:File) = prefs.getString("label:"+f.name,null) ?: f.nameWithoutExtension
+    private fun defaultTitle(f:File) = SignalPack.label(f,this) ?: f.nameWithoutExtension
+    private fun title(f:File) = prefs.getString("label:"+f.name,null) ?: defaultTitle(f)
     private fun tint(v:MaterialButton) { v.setTextColor(accent) }
 
     private fun initTools() {
@@ -644,8 +650,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             receiver=r
-            r.start { msg->runOnUiThread {
-                if(receiver===r){receiverMessage=getString(R.string.receiver_error)+" · "+msg;displayPair()}
+            r.start { _->runOnUiThread {
+                if(receiver===r){receiverMessage=getString(R.string.receiver_error);displayPair()}
             }}
         }
         displayPair()
@@ -668,7 +674,8 @@ class MainActivity : AppCompatActivity() {
             .setView(ScrollView(this).apply{addView(box)})
             .setNeutralButton(getString(R.string.trim)){_,_->cut(f)}
             .setPositiveButton(getString(R.string.save)){_,_->
-                prefs.edit().putString("label:"+f.name,name.text.toString().trim().take(60).ifEmpty{f.nameWithoutExtension})
+                val custom=name.text.toString().trim().take(60).takeIf { it.isNotEmpty() && it!=defaultTitle(f) }
+                prefs.edit().putString("label:"+f.name,custom)
                     .putInt("icon:"+f.name,icon.selectedItemPosition)
                     .putInt("color:"+f.name,color.selectedItemPosition).apply()
                 refreshList()

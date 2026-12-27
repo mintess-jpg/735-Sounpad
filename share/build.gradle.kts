@@ -6,14 +6,15 @@ plugins {
 android {
     namespace = "az.mintess.share735"
     compileSdk = 34
-    sourceSets["main"].java.srcDir("../common")
+    sourceSets["main"].java.srcDir("../common/az")
+    sourceSets["main"].res.srcDir("../common/res")
 
     defaultConfig {
         applicationId = "az.mintess.share735"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     compileOptions {
@@ -29,4 +30,8 @@ android {
     }
 }
 
-dependencies { implementation("com.google.zxing:core:3.5.3") }
+dependencies {
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+}

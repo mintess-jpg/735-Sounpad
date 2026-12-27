@@ -8,8 +8,8 @@ Android soundboard for the car and an optional Android companion for the phone.
 
 ## Installation
 
-- Car · [735 Sounpad 2.0.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Sounpad-2.0.1.apk)
-- Phone · [735 Share 1.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Share-1.1.apk)
+- Car · [735 Sounpad 2.0.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Sounpad-2.0.2.apk)
+- Phone · [735 Share 1.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Share-1.2.apk)
 
 Android 7 or later. Install only Sounpad on the head unit. Share is optional. These test APKs use the same signing keys as the previous local builds. An update requires the same package and signer. If you re-signed the installed APK in 735 Connect, use that same key again.
 
@@ -19,7 +19,7 @@ While parked, connect both devices to the same trusted Wi-Fi. In Sounpad open **
 
 ## Pair once with 735 Share
 
-Enable **Phone → 735 Share** and generate a code. On the phone open Share, tap **Scan QR code**, allow camera access and scan the Share code. Check the details and tap **Pair with car**. Alternatively enter the IP address, 12-character ID and six-digit code. The code expires after three minutes. Pairing replaces the previous phone. Revoke access in Phone.
+Enable **Phone → 735 Share** and generate a code. On the phone open Share, tap **Scan QR code**, allow camera access and scan the Share code. Check the details and tap **Pair with car**. Alternatively tap **Enter manually** and enter the IP address, 12-character ID and six-digit code. The code expires after three minutes. Pairing replaces the previous phone. Revoke access in Phone.
 
 Keep Sounpad open and receiving on the same network. Choose a file in Gallery → Share → 735 Share. The phone decodes supported mono or stereo media to WAV and sends it over TLS. Files are saved without playing. Links are unsupported. Each input and WAV is limited to 250 MiB. If the address changes, discovery uses mDNS. Client isolation can prevent connections.
 

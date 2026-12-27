@@ -1,7 +1,7 @@
 @file:Suppress("DEPRECATION")
 package az.mintess.share735
 
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.*
@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Only the luminance plane is decoded. No camera data is written to disk. */
-class ScanActivity : Activity(), TextureView.SurfaceTextureListener {
+class ScanActivity : AppCompatActivity(), TextureView.SurfaceTextureListener {
     private lateinit var preview: TextureView
     private lateinit var hint: TextView
     private var camera: Camera? = null
@@ -32,30 +32,14 @@ class ScanActivity : Activity(), TextureView.SurfaceTextureListener {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val dp = resources.displayMetrics.density
-        val layout = LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(12,16,20))
-            setPadding((18*dp).toInt(),(24*dp).toInt(),(18*dp).toInt(),(24*dp).toInt())
+        setContentView(R.layout.activity_scan)
+        findViewById<View>(R.id.language).visibility=View.GONE
+        hint=findViewById(R.id.hint)
+        preview=findViewById<TextureView>(R.id.preview).apply { surfaceTextureListener=this@ScanActivity }
+        findViewById<View>(R.id.manual).setOnClickListener {
+            setResult(RESULT_FIRST_USER)
+            finish()
         }
-        hint=TextView(this).apply {
-            text=getString(R.string.scan_help)
-            setTextColor(Color.rgb(98,230,205))
-            textSize=19f
-            gravity=Gravity.CENTER
-        }
-        layout.addView(hint,-1,(108*dp).toInt())
-        val frame=FrameLayout(this)
-        preview=TextureView(this).apply { surfaceTextureListener=this@ScanActivity }
-        frame.addView(preview)
-        layout.addView(frame,-1,0)
-        (frame.layoutParams as LinearLayout.LayoutParams).weight=1f
-        layout.addView(Button(this).apply {
-            text=getString(R.string.manual)
-            isAllCaps=false
-            setOnClickListener{finish()}
-        },-1,(64*dp).toInt())
-        setContentView(layout)
     }
 
     override fun onResume(){super.onResume();active=true;open()}

@@ -1,8 +1,8 @@
 package az.mintess.share735
 
-import android.app.*
+import androidx.appcompat.app.AppCompatActivity
 import android.content.*
-import android.graphics.Color
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.net.Uri
 import android.net.nsd.*
 import android.os.Bundle
@@ -17,7 +17,7 @@ import java.util.concurrent.*
 import javax.net.ssl.*
 import kotlin.concurrent.thread
 
-class ShareActivity: Activity(){
+class ShareActivity: AppCompatActivity(){
     private val prefs by lazy { getSharedPreferences("car",MODE_PRIVATE) }
     private lateinit var status:TextView
     private lateinit var form:LinearLayout
@@ -28,14 +28,21 @@ class ShareActivity: Activity(){
     private lateinit var disconnect:Button
     private val queue=mutableListOf<Uri>()
     private var worker:Thread?=null
-    private val mint=Color.rgb(98,230,205)
-    private fun dp(n:Int)=(resources.displayMetrics.density*n).toInt()
+    private lateinit var fields:View
+    private lateinit var state:TextView
+    private fun showFields(){
+        fields.visibility=View.VISIBLE
+        action.visibility=View.VISIBLE
+        findViewById<View>(R.id.manual).visibility=View.GONE
+    }
     override fun attachBaseContext(base:Context)=super.attachBaseContext(Ui.context(base))
     override fun onActivityResult(request:Int,result:Int,data:Intent?){
         super.onActivityResult(request,result,data)
+        if(request==735 && result==RESULT_FIRST_USER) showFields()
         if(request==735 && result==RESULT_OK) data?.data?.takeIf(::validPair)?.let{ fill(it) }
     }
     private fun fill(uri:Uri){
+        showFields()
         host.setText(uri.getQueryParameter("ip"))
         fingerprint.setText(uri.getQueryParameter("id"))
         code.setText(uri.getQueryParameter("code"))
@@ -43,41 +50,36 @@ class ShareActivity: Activity(){
     }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        val base=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(24),dp(40),dp(24),dp(24)) }
-        val scroll=ScrollView(this).apply {setBackgroundColor(Color.rgb(12,16,20));addView(base)}
-        setContentView(scroll)
-        fun title(s:String,size:Float)=TextView(this).apply{
-            text=s;textSize=size;setTextColor(if(size>20) mint else Color.WHITE)
-            setPadding(0,dp(12),0,dp(16));base.addView(this)
-        }
-        title("735 Share",32f)
-        if(intent.action==Intent.ACTION_MAIN)base.addView(Button(this).apply {
+        setContentView(R.layout.activity_share)
+        status=findViewById(R.id.status)
+        state=findViewById(R.id.state)
+        form=findViewById(R.id.form)
+        fields=findViewById(R.id.fields)
+        host=findViewById(R.id.host)
+        fingerprint=findViewById(R.id.fingerprint)
+        code=findViewById(R.id.code)
+        action=findViewById(R.id.action)
+        disconnect=findViewById(R.id.disconnect)
+        findViewById<Button>(R.id.language).apply {
             text=Ui.label(this@ShareActivity)
-            setOnClickListener { if(worker?.isAlive!=true) Ui.choose(this@ShareActivity) }
-        },-1,dp(50))
-        status=title("",17f)
-        form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;base.addView(this) }
-        fun field(s:String)=EditText(this).apply {
-            hint=s;isSingleLine=true;inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            form.addView(this,-1,dp(64))
+            if(intent.action!=Intent.ACTION_MAIN)visibility=View.GONE
+            setOnClickListener { Ui.choose(this@ShareActivity) }
         }
-        form.addView(Button(this).apply {
-            text=getString(R.string.scan)
-            isAllCaps=false
-            setTextColor(mint)
-            setOnClickListener { startActivityForResult(Intent(this@ShareActivity,ScanActivity::class.java),735) }
-        },-1,dp(54))
-        host=field(getString(R.string.ip))
-        fingerprint=field(getString(R.string.fingerprint))
-        code=field(getString(R.string.share_code)).apply {inputType=android.text.InputType.TYPE_CLASS_NUMBER}
-        action=Button(this).apply {
-            setTextColor(Color.BLACK);setBackgroundColor(mint);isAllCaps=false
-            base.addView(this,-1,dp(56))
-            setOnClickListener{if(form.visibility==View.VISIBLE) pair() else send()}
+        findViewById<View>(R.id.manual).setOnClickListener { showFields() }
+        findViewById<View>(R.id.scan).setOnClickListener {
+            startActivityForResult(Intent(this,ScanActivity::class.java),735)
         }
-        disconnect=Button(this).apply{
-            text=getString(R.string.forget);isAllCaps=false;base.addView(this)
-            setOnClickListener {prefs.edit().clear().apply();host.text.clear();code.text.clear();fingerprint.text.clear();render()}
+        action.setOnClickListener{if(form.visibility==View.VISIBLE) pair() else send()}
+        disconnect.setOnClickListener {
+            MaterialAlertDialogBuilder(this).setTitle(R.string.forget_question)
+                .setNegativeButton(R.string.cancel,null)
+                .setPositiveButton(R.string.forget){_,_->
+                    prefs.edit().clear().apply()
+                    host.text.clear(); code.text.clear(); fingerprint.text.clear()
+                    fields.visibility=View.GONE
+                    findViewById<View>(R.id.manual).visibility=View.VISIBLE
+                    render()
+                }.show()
         }
         val pair=intent.action==Intent.ACTION_VIEW && intent.data?.let(::validPair)==true
         val sharing=intent.action==Intent.ACTION_SEND || intent.action==Intent.ACTION_SEND_MULTIPLE
@@ -92,19 +94,26 @@ class ShareActivity: Activity(){
         }
         render(pair)
         if(pair)fill(intent.data!!)
+        else if(!prefs.contains("token") && savedInstanceState?.getBoolean("manual")==true) showFields()
         if(sharing && queue.isEmpty()) status.text=getString(R.string.file_only)
         else if(sharing && prefs.contains("token")) send()
+    }
+    override fun onSaveInstanceState(outState: Bundle){
+        outState.putBoolean("manual",fields.visibility==View.VISIBLE)
+        super.onSaveInstanceState(outState)
     }
     private fun render(pair:Boolean=false){
         val ready=prefs.contains("token") && !pair
         form.visibility=if(ready) View.GONE else View.VISIBLE
-        action.visibility=if(ready && queue.isEmpty()) View.GONE else View.VISIBLE
+        state.setText(if(ready) R.string.paired_heading else R.string.setup_heading)
+        val showAction=if(ready) queue.isNotEmpty() else fields.visibility==View.VISIBLE
+        action.visibility=if(showAction)View.VISIBLE else View.GONE
         disconnect.visibility=if(ready) View.VISIBLE else View.GONE
         action.text=if(ready) getString(R.string.send) else getString(R.string.pair)
         status.text=if(ready) getString(R.string.connected)+" · "+prefs.getString("ip","")+"\n\n"+getString(R.string.steps) else
             getString(R.string.intro)
     }
-    private fun failure(msg:String?):String = when(msg){
+    private fun failure(error:Throwable):String = when(val msg=error.message){
             "Kod keçərsizdir. Yeni kod al." -> getString(R.string.retry_code)
             "Yenidən qoşul" -> getString(R.string.retry_pair)
             "Yaddaşı yoxla və bir az sonra təkrar et" -> getString(R.string.storage)
@@ -113,19 +122,34 @@ class ShareActivity: Activity(){
             "Səs 250 MB həddini keçir" -> getString(R.string.wav_large)
             "Səs hissəsi boşdur" -> getString(R.string.empty)
             "Dekoder cavab vermir" -> getString(R.string.decoder)
-            else -> msg ?: getString(R.string.network)
+            getString(R.string.check_id),getString(R.string.wrong_id),getString(R.string.missing),
+            getString(R.string.select),getString(R.string.large),getString(R.string.invalid_ip) -> msg.orEmpty()
+            else -> getString(when(error){
+                is SSLHandshakeException, is CertificateException -> R.string.wrong_id
+                is FileNotFoundException, is SecurityException -> R.string.file_unavailable
+                is IllegalArgumentException -> R.string.unsupported
+                else -> R.string.network
+            })
     }
     private fun runJob(job:()->String){
+        state.setText(if(form.visibility==View.VISIBLE)R.string.pairing else R.string.transferring)
+        findViewById<View>(R.id.busy).visibility=View.VISIBLE
+        findViewById<View>(R.id.language).isEnabled=false
+        findViewById<View>(R.id.scan).isEnabled=false
         action.isEnabled=false;disconnect.isEnabled=false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         worker=thread {
             val result=runCatching { job() }
             runOnUiThread {
                 if(isDestroyed) return@runOnUiThread
+                findViewById<View>(R.id.busy).visibility=View.GONE
+                findViewById<View>(R.id.language).isEnabled=true
+                findViewById<View>(R.id.scan).isEnabled=true
+                if(result.isFailure)state.setText(R.string.failed)
                 action.isEnabled=true;disconnect.isEnabled=true
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 if(result.isSuccess) render()
-                status.text=result.getOrElse { getString(R.string.failed)+" · "+failure(it.message) }
+                status.text=result.getOrElse { getString(R.string.failed)+" · "+failure(it) }
             }
         }
     }
@@ -134,7 +158,7 @@ class ShareActivity: Activity(){
         val id=fingerprint.text.toString().trim().lowercase()
         val pin=code.text.toString().trim()
         runJob{
-            require(ip.matches(Regex("[0-9.]{7,15}")) && InetAddress.getByName(ip).isSiteLocalAddress)
+            require(ip.matches(Regex("[0-9.]{7,15}")) && runCatching { InetAddress.getByName(ip).isSiteLocalAddress }.getOrDefault(false)){getString(R.string.invalid_ip)}
             require(id.matches(Regex("[a-f0-9]{12}|[a-f0-9]{64}")) && pin.matches(Regex("[0-9]{6}"))){getString(R.string.check_id)}
             val token=Link.token()
             connect(ip,id).use { socket ->
@@ -194,7 +218,7 @@ class ShareActivity: Activity(){
             val uri=queue.first()
             val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{
                 if(it.moveToFirst())it.getString(0) else null
-            }?.substringBeforeLast('.')?.take(60)?:"Siqnal"
+            }?.substringBeforeLast('.')?.take(60)?:getString(R.string.default_sound)
             runOnUiThread{status.text=getString(R.string.processing)+" · "+name}
             val wav=File.createTempFile("share",".wav",cacheDir)
             val src=File.createTempFile("src",".tmp",cacheDir)

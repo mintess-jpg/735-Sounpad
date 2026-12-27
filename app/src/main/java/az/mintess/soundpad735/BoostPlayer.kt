@@ -66,7 +66,7 @@ class BoostPlayer(
                     trackIndex = i; inFormat = f; break
                 }
             }
-            if (trackIndex < 0 || inFormat == null) throw IllegalStateException("Faylda audio tapılmadı")
+            if (trackIndex < 0 || inFormat == null) throw IllegalStateException("NO_AUDIO")
             ex.selectTrack(trackIndex)
             val durUs = if (inFormat.containsKey(MediaFormat.KEY_DURATION)) inFormat.getLong(MediaFormat.KEY_DURATION) else 0L
 
@@ -177,7 +177,7 @@ class BoostPlayer(
         val mask = when (ch) {
             1 -> AudioFormat.CHANNEL_OUT_MONO
             2 -> AudioFormat.CHANNEL_OUT_STEREO
-            else -> throw IllegalStateException("$ch kanallı audio dəstəklənmir")
+            else -> throw IllegalStateException("CHANNELS")
         }
         val minBuf = AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT)
         val t = AudioTrack.Builder()

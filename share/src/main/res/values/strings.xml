@@ -26,7 +26,7 @@
     <string name="wrong_qr">Scan the 735 Share code, not the Web Remote code.</string>
     <string name="manual">Enter manually</string>
     <string name="camera_error">Camera unavailable. Check permission or enter details manually.</string>
-    <string name="scanned">Code scanned. Check the details and tap Pair.</string>
+    <string name="scanned">Code scanned. Check the details and tap Pair with car.</string>
     <string name="retry_code">Invalid code. Get a new code.</string>
     <string name="retry_pair">Pair again</string>
     <string name="storage">Check storage and retry</string>
@@ -35,4 +35,14 @@
     <string name="wav_large">Audio exceeds 250 MB</string>
     <string name="empty">Empty audio clip</string>
     <string name="decoder">Decoder timeout</string>
+    <string name="setup_heading">PAIR A CAR</string>
+    <string name="paired_heading">PAIRED CAR</string>
+    <string name="pairing">PAIRING…</string>
+    <string name="transferring">FILE TRANSFER</string>
+    <string name="cancel">Cancel</string>
+    <string name="forget_question">Forget this car?</string>
+    <string name="invalid_ip">Enter the local IP shown in Sounpad.</string>
+    <string name="unsupported">This media format is not supported.</string>
+    <string name="file_unavailable">Unable to open the file. Share it again.</string>
+    <string name="default_sound">Sound</string>
 </resources>

@@ -1,0 +1,52 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/ink" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+        <include layout="@layout/share_header"/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rule"/>
+        <LinearLayout style="@style/Deck.Panel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="20dp">
+            <TextView android:id="@+id/state" style="@style/Deck.Label" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/signal"/>
+            <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:textSize="16sp" android:lineSpacingExtra="3dp"
+                android:textColor="@color/paper" android:accessibilityLiveRegion="polite"/>
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/busy"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:indeterminate="true" android:visibility="gone" app:trackColor="@color/rule"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/scan" style="@style/Deck.Action"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="58dp"
+                android:layout_marginTop="18dp" android:text="@string/scan" app:icon="@drawable/scan" app:iconGravity="textStart"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/manual" style="@style/Deck.Tab"
+                android:layout_width="match_parent" android:layout_height="54dp" android:text="@string/manual"/>
+            <LinearLayout android:id="@+id/fields" style="@style/Deck.Panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:visibility="gone">
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/ip">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/host" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" android:maxLength="15"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/fingerprint">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/fingerprint" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" android:maxLength="64" android:textDirection="ltr"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/share_code">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/code" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:inputType="number" android:singleLine="true" android:maxLength="6" android:letterSpacing="0.15"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/action" style="@style/Deck.Action"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:layout_marginTop="16dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/disconnect" style="@style/Deck.Tab"
+            android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="10dp"
+            android:text="@string/forget" android:textColor="@color/danger"/>
+    </LinearLayout>
+</ScrollView>

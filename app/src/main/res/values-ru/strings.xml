@@ -92,4 +92,26 @@
     <string name="code">Код</string>
     <string name="minutes">3 мин</string>
     <string name="seconds">сек.</string>
+    <string name="out_speaker">Встроенный динамик</string>
+    <string name="out_ear">Разговорный динамик</string>
+    <string name="out_phones">Проводные наушники</string>
+    <string name="out_headset">Проводная гарнитура</string>
+    <string name="out_usb">Устройство USB</string>
+    <string name="out_usb_headset">USB-гарнитура</string>
+    <string name="out_line">Аналоговый выход</string>
+    <string name="out_aux">Выход AUX</string>
+    <string name="out_bus">Аудиошина</string>
+    <string name="out_call">Телефонный вызов</string>
+    <string name="out_other">Выход %1$d</string>
+    <string name="dark_mint">Тёмная мята</string>
+    <string name="ice_blue">Ледяной голубой</string>
+    <string name="mono_theme">Монохром</string>
+    <string name="pulse">Короткий импульс</string>
+    <string name="double_pulse">Двойной импульс</string>
+    <string name="soft_tone">Мягкий тон</string>
+    <string name="wave">Волна</string>
+    <string name="fall">Спад</string>
+    <string name="click">Щелчок</string>
+    <string name="audio_missing">Нет звуковой дорожки</string>
+    <string name="audio_channels">Выберите моно или стерео</string>
 </resources>

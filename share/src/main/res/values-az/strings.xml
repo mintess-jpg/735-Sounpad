@@ -26,7 +26,7 @@
     <string name="wrong_qr">735 Share kodunu oxut. Web Remote kodu fərqlidir.</string>
     <string name="manual">Əl ilə daxil et</string>
     <string name="camera_error">Kamera əlçatan deyil. İcazəni yoxla və ya əl ilə daxil et.</string>
-    <string name="scanned">Kod oxundu. Məlumatları yoxla və qoşul.</string>
+    <string name="scanned">Kod oxundu. Məlumatları yoxla və “Maşına qoşul” seç.</string>
     <string name="retry_code">Kod keçərsizdir. Yeni kod al.</string>
     <string name="retry_pair">Yenidən qoşul</string>
     <string name="storage">Yaddaşı yoxla və bir az sonra təkrar et</string>
@@ -35,4 +35,14 @@
     <string name="wav_large">Səs 250 MB həddini keçir</string>
     <string name="empty">Səs hissəsi boşdur</string>
     <string name="decoder">Dekoder cavab vermir</string>
+    <string name="setup_heading">MAŞINA QOŞUL</string>
+    <string name="paired_heading">QOŞULMUŞ MAŞIN</string>
+    <string name="pairing">QOŞULUR…</string>
+    <string name="transferring">FAYL ÖTÜRÜLMƏSİ</string>
+    <string name="cancel">Ləğv et</string>
+    <string name="forget_question">Bu maşınla bağlantı silinsin?</string>
+    <string name="invalid_ip">Sounpad-da görünən yerli IP ünvanını daxil et.</string>
+    <string name="unsupported">Bu media formatı dəstəklənmir.</string>
+    <string name="file_unavailable">Fayl açılmadı. Yenidən paylaş.</string>
+    <string name="default_sound">Səs</string>
 </resources>

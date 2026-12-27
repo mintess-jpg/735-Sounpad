@@ -46,6 +46,7 @@ document.documentElement.lang=['az','en','ru'][col]
 el('lang').value=document.documentElement.lang.toUpperCase()
 el('lang').onchange=()=>{localStorage.setItem('language',el('lang').value.toLowerCase());location.reload()}
 const tr=t=>words.find(a=>a[0]===t)?.[col]||t
+const failure=e=>words.some(row=>row.includes(e.message))?e.message:["Əlaqəni yoxla","Check connection","Проверьте подключение"][col]
 for(const sel of ['small','#login p','#join','main p']){
  const v=document.querySelector(sel);v.textContent=tr(v.textContent)
 }
@@ -68,7 +69,7 @@ async function update(path='list',name=''){
  const data=JSON.parse(await request(path,name))
  if(v!==version)return
  el('login').hidden=true; el('bar').hidden=el('panel').hidden=false;el('error').textContent=''
- el('now').textContent=data.playing?'▶ '+data.playing:words[7][col]
+ el('now').textContent=data.playing?'▶ '+(data.files.find(f=>f.name===data.playing)?.label||data.playing):words[7][col]
  const state=JSON.stringify(data)
  if(rendered===state)return
  rendered=state
@@ -83,7 +84,7 @@ async function update(path='list',name=''){
  }
  el('list').append(row)
  }
- }catch(e){el('error').textContent=e.message}
+ }catch(e){el('error').textContent=failure(e)}
 }
 el('login').onsubmit=e=>{e.preventDefault();key=el('pin').value;update()}
 el('stop').onclick=()=>update('stop')
@@ -95,7 +96,7 @@ el('files').onchange=async e=>{
  if(f.size>262144000)throw Error(words[10][col])
  el('info').textContent+='✓ '+await request('upload',f.name,f)+'\n'
  await update()
- }catch(err){el('info').textContent+='✕ '+f.name+' · '+err.message+'\n'}
+ }catch(err){el('info').textContent+='✕ '+f.name+' · '+failure(err)+'\n'}
  p.value++;if(!key)break
  }
  p.hidden=true;input.value='';input.disabled=false

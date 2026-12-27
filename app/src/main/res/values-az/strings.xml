@@ -92,4 +92,26 @@
     <string name="code">Kod</string>
     <string name="minutes">3 dəq</string>
     <string name="seconds">saniyə</string>
+    <string name="out_speaker">Daxili dinamik</string>
+    <string name="out_ear">Danışıq dinamiki</string>
+    <string name="out_phones">Naqilli qulaqcıq</string>
+    <string name="out_headset">Naqilli qarnitur</string>
+    <string name="out_usb">USB cihazı</string>
+    <string name="out_usb_headset">USB qarnitur</string>
+    <string name="out_line">Analoq xətt</string>
+    <string name="out_aux">AUX xətti</string>
+    <string name="out_bus">Səs şini</string>
+    <string name="out_call">Telefon zəngi</string>
+    <string name="out_other">Çıxış %1$d</string>
+    <string name="dark_mint">Tünd firuzəyi</string>
+    <string name="ice_blue">Buz mavisi</string>
+    <string name="mono_theme">Monoxrom</string>
+    <string name="pulse">Qısa impuls</string>
+    <string name="double_pulse">İki impuls</string>
+    <string name="soft_tone">Yumşaq ton</string>
+    <string name="wave">Dalğa</string>
+    <string name="fall">Eniş</string>
+    <string name="click">Klik</string>
+    <string name="audio_missing">Səs kanalı tapılmadı</string>
+    <string name="audio_channels">Mono və ya stereo səs seç</string>
 </resources>

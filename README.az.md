@@ -8,8 +8,8 @@ Avtomobil üçün Android səs paneli və telefon üçün əlavə Android tətbi
 
 ## Quraşdırma
 
-- Avtomobil · [735 Sounpad 2.0.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Sounpad-2.0.1.apk)
-- Telefon · [735 Share 1.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.1/735-Share-1.1.apk)
+- Avtomobil · [735 Sounpad 2.0.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Sounpad-2.0.2.apk)
+- Telefon · [735 Share 1.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Share-1.2.apk)
 
 Android 7 və daha yeni versiyalar. Maşına yalnız Sounpad quraşdır. Share məcburi deyil. Sınaq APK-ları əvvəlki lokal versiyalarla eyni açarlarla imzalanıb. Yeniləmə üçün paket və imza eyni olmalıdır. Əvvəlki APK-nı 735 Connect vasitəsilə yenidən imzalamısansa, eyni açardan istifadə et.
 
@@ -19,7 +19,7 @@ Parkda hər iki cihazı eyni etibarlı Wi-Fi şəbəkəsinə qoş. Sounpad-da **
 
 ## 735 Share ilə bir dəfə qoşul
 
-**Telefon → 735 Share** qəbulunu aktivləşdir və yeni kod al. Telefonda Share-i aç, **QR kodu oxut** düyməsinə toxun, kameraya icazə ver və Share kodunu oxut. Məlumatları yoxla və **Maşına qoşul** seç. Alternativ olaraq IP ünvanını, 12 işarəli ID-ni və altırəqəmli kodu daxil et. Kod üç dəqiqə qüvvədədir. Yeni qoşulma əvvəlki telefonu əvəz edir. İcazəni Telefon bölməsində ləğv et.
+**Telefon → 735 Share** qəbulunu aktivləşdir və yeni kod al. Telefonda Share-i aç, **QR kodu oxut** düyməsinə toxun, kameraya icazə ver və Share kodunu oxut. Məlumatları yoxla və **Maşına qoşul** seç. Alternativ olaraq **Əl ilə daxil et** düyməsinə toxun və IP ünvanını, 12 işarəli ID-ni və altırəqəmli kodu daxil et. Kod üç dəqiqə qüvvədədir. Yeni qoşulma əvvəlki telefonu əvəz edir. İcazəni Telefon bölməsində ləğv et.
 
 Eyni şəbəkədə Sounpad açıq, qəbul aktiv olsun. Qalereya → Fayl seç → Paylaş → 735 Share. Telefon dəstəklənən mono və stereo faylları WAV-a çevirir və TLS ilə göndərir. Səs oxudulmadan saxlanır. Linklər dəstəklənmir. Hər giriş faylı və WAV üçün hədd 250 MiB-dir. Ünvan dəyişəndə mDNS ilə axtarış aparılır. Şəbəkə cihazları təcrid edərsə əlaqə alınmaya bilər.
 

@@ -2,6 +2,10 @@
 
 # Dəyişikliklər
 
+## Sounpad 2.0.2 (8) · Share 1.2 (3)
+
+735 Share və Sounpad eyni düymələrdən, rənglərdən və panellərdən istifadə edir. Skanerə nişangah və əl ilə giriş əlavə edildi. Səs çıxışları, hazır səslərin adları, temalar və xəta mesajları seçilmiş dildə göstərilir.
+
 ## Sounpad 2.0.1 (7) · Share 1.1 (2)
 
 Avtomobil idarəetmə elementləri böyüdü. Piklərdən sonra səs daha tez bərpa olunur, Sound Check daha az zəiflədir. Qəbul istəyə bağlıdır. Share-də daxili QR skanı və əl ilə qoşulma var. Hər iki tətbiq ingilis, Azərbaycan və rus dillərini dəstəkləyir.
