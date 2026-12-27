@@ -12,6 +12,7 @@ class UploadServer(
     private val dir: File,
     private val pin: String,
     private val page: String,
+    private val logo: ByteArray,
     private val action: (String, String) -> String
 ) {
     @Volatile private var server: ServerSocket? = null
@@ -69,6 +70,13 @@ class UploadServer(
                 for (l in lines.drop(1)) {
                     val i = l.indexOf(':')
                     if (i > 0) headers[l.substring(0, i).trim().lowercase()] = l.substring(i + 1).trim()
+                }
+                if (method == "GET" && (path == "/logo.png" || path == "/favicon.ico")) {
+                    out.write(("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\n" +
+                        "Content-Length: ${logo.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                    out.write(logo)
+                    out.flush()
+                    return
                 }
                 if (method == "GET" && path == "/") {
                     respond(out, 200, page)
@@ -183,4 +191,3 @@ class UploadServer(
         out.flush()
     }
 }
-

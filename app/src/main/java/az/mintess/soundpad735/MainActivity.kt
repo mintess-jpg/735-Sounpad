@@ -49,8 +49,8 @@ class MainActivity : AppCompatActivity() {
         // Status bar / sistem zolaqlarının hündürlüyü üstünə əlavə olunur,
         // yuxarı və aşağı boşluq HƏMİŞƏ bərabərdir.
         // Kənarlar kəsilirsə bu rəqəmləri artırın (məs. 0.07f).
-        private const val SAFE_V = 0.045f
-        private const val SAFE_H = 0.05f
+        private const val SAFE_V = 0.012f
+        private const val SAFE_H = 0.025f
     }
 
     private lateinit var audio: AudioManager
@@ -127,15 +127,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         bindViews()
         setupSafeZone()
-        applyColumns()
         wire()
         refreshDevices()
-        refreshList()
+        showPage(0)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        applyColumns()
+        refreshList()
         outer.post { applySafeZone() }
     }
 
@@ -191,24 +190,39 @@ class MainActivity : AppCompatActivity() {
         root.layoutParams = lp
     }
 
-    /** Geniş ekranda iki sütun, dar ekranda bir sütun. */
-    private fun applyColumns() {
-        val leftCol = findViewById<LinearLayout>(R.id.leftCol)
-        val rightCol = findViewById<LinearLayout>(R.id.rightCol)
-        val rightScroll = findViewById<ScrollView>(R.id.rightScroll)
-        val soundsCard = findViewById<MaterialCardView>(R.id.soundsCard)
-        val wide = resources.configuration.screenWidthDp >= 640
-        (soundsCard.parent as? LinearLayout)?.removeView(soundsCard)
-        if (wide) {
-            rightCol.addView(soundsCard)
-            rightScroll.visibility = View.VISIBLE
-        } else {
-            leftCol.addView(soundsCard, 0)
-            rightScroll.visibility = View.GONE
+    private var pageIndex = 0
+    private var editing = false
+    private val tabs by lazy { listOf(R.id.tab0, R.id.tab1, R.id.tab2, R.id.tab3).map { findViewById<MaterialButton>(it) } }
+
+    private fun showPage(index: Int) {
+        pageIndex = index
+        editing = false
+        tabs.forEachIndexed { i, tab ->
+            tab.isSelected = index == i
+            tab.setTextColor(getColor(if (i == index) R.color.signal else R.color.dim))
+            tab.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                getColor(if (i == index) R.color.wash else R.color.ink))
         }
+        findViewById<View>(R.id.deck).visibility = if (index < 2) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.mix).visibility = if (index == 2) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.phone).visibility = if (index == 3) View.VISIBLE else View.GONE
+        findViewById<ScrollView>(R.id.contentScroll).scrollTo(0, 0)
+        if (index < 2) refreshList()
     }
 
     private fun wire() {
+        tabs.forEachIndexed { i, tab -> tab.setOnClickListener { showPage(i) } }
+        findViewById<MaterialButton>(R.id.edit).setOnClickListener {
+            editing = !editing
+            refreshList()
+        }
+        findViewById<View>(R.id.addFiles).setOnClickListener {
+            if (pageIndex == 1) showPage(0)
+            else {
+                showPage(3)
+                serverSwitch.isChecked = true
+            }
+        }
         // Səs rejimi — hər açılışda ALARM
         usageName = DEFAULT_USAGE
         for (i in 0 until usageGroup.childCount) {
@@ -306,18 +320,42 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshList() {
         listBox.removeAllViews()
-        val files = sounds()
-        soundsTitle.text = if (files.isEmpty()) "Səslər" else "Səslər (${files.size})"
-        emptyText.visibility = if (files.isEmpty()) View.VISIBLE else View.GONE
-
+        val all = sounds()
+        val starred = pageIndex == 1
+        val files = if (starred) all.filter { it.name in favorites } else all
+        soundsTitle.text = (if (starred) "FAVORİTLƏR" else "SƏSLƏR") + "   /   " + files.size
+        findViewById<MaterialButton>(R.id.edit).apply {
+            visibility = if (files.isEmpty()) View.INVISIBLE else View.VISIBLE
+            text = if (editing) "Hazır" else "Düzəlt"
+        }
+        findViewById<View>(R.id.emptyPanel).visibility = if (files.isEmpty()) View.VISIBLE else View.GONE
+        emptyText.text = if (starred) "Favorit seçilməyib" else "İlk səsini əlavə et"
+        findViewById<TextView>(R.id.emptyHint).text = if (starred)
+            "Səsin üzərindəki ulduza toxun." else "Telefonundan audio və ya video göndər."
+        findViewById<MaterialButton>(R.id.addFiles).text = when {
+            starred -> "Səslərə bax"
+            server?.running == true -> "QR kodu göstər"
+            else -> "Telefonu qoş"
+        }
         val inflater = LayoutInflater.from(this)
         val density = resources.displayMetrics.density
-        for (f in files) {
+        val count = (resources.configuration.screenWidthDp / 204).coerceIn(1, 6)
+        var row = LinearLayout(this)
+        val gap = (5 * density).toInt()
+        for ((index, f) in files.withIndex()) {
+            if (index % count == 0) {
+                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                listBox.addView(row, LinearLayout.LayoutParams(-1, -2))
+                row.weightSum = count.toFloat()
+            }
             val item = inflater.inflate(R.layout.item_sound, listBox, false) as MaterialCardView
             val isPlaying = player != null && playingFile?.absolutePath == f.absolutePath
-            item.findViewById<TextView>(R.id.name).text = f.name
+            item.findViewById<TextView>(R.id.name).text = f.nameWithoutExtension
+            item.findViewById<TextView>(R.id.number).text = if (isPlaying) "OXUNUR" else (index + 1).toString().padStart(2, '0')
+            item.findViewById<View>(R.id.star).visibility = if (editing) View.GONE else View.VISIBLE
+            item.findViewById<View>(R.id.del).visibility = if (editing) View.VISIBLE else View.GONE
             item.findViewById<TextView>(R.id.meta).text =
-                sizeText(f.length()) + (if (isPlaying) "  ·  oxunur" else "")
+                f.extension.uppercase() + "  ·  " + sizeText(f.length())
             item.findViewById<ImageView>(R.id.icon)
                 .setImageResource(if (isPlaying) R.drawable.ic_stop else R.drawable.ic_play)
             if (isPlaying) {
@@ -327,7 +365,7 @@ class MainActivity : AppCompatActivity() {
             }
             item.findViewById<ImageView>(R.id.star).apply {
                 val fav = f.name in favorites
-                setImageResource(if (fav) android.R.drawable.btn_star_big_on else android.R.drawable.btn_star_big_off)
+                setImageResource(if (fav) R.drawable.star_on else R.drawable.star_off)
                 contentDescription = if (fav) "Favoritlərdən çıxar" else "Favoritlərə əlavə et"
                 setOnClickListener { toggleStar(f.name) }
             }
@@ -344,7 +382,11 @@ class MainActivity : AppCompatActivity() {
                     }
                     .show()
             }
-            listBox.addView(item)
+            val lp = item.layoutParams as LinearLayout.LayoutParams
+            lp.width = 0
+            lp.weight = 1f
+            lp.setMargins(gap, gap, gap, gap)
+            row.addView(item, lp)
         }
     }
 
@@ -407,6 +449,10 @@ class MainActivity : AppCompatActivity() {
         val f = playingFile
         nowPlaying.text = if (f != null && player != null) "▶ ${f.name}  ·  $usageName" else "Hazırdır  ·  $usageName"
         stopBtn.isEnabled = player != null
+        stopBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (player == null) R.color.alarm else R.color.danger))
+        val tone = getColor(if (player == null) R.color.danger else R.color.ink)
+        stopBtn.setTextColor(tone)
+        stopBtn.iconTint = android.content.res.ColorStateList.valueOf(tone)
     }
 
     // ---------- Server ----------
@@ -418,7 +464,8 @@ class MainActivity : AppCompatActivity() {
                 val pin = (100000 + java.security.SecureRandom().nextInt(900000)).toString()
                 val page = assets.open("remote.html").bufferedReader().use { it.readText() }
                 lateinit var active: UploadServer
-                active = UploadServer(soundsDir, pin, page) { cmd, name ->
+                val logo = resources.openRawResource(R.drawable.logo).use { it.readBytes() }
+                active = UploadServer(soundsDir, pin, page, logo) { cmd, name ->
                     val task = java.util.concurrent.FutureTask<String> {
                         check(server === active && active.running)
                         remote(cmd, name)
@@ -440,7 +487,7 @@ class MainActivity : AppCompatActivity() {
                     setImageBitmap(android.graphics.Bitmap.createBitmap(pixels, 420, 420, android.graphics.Bitmap.Config.ARGB_8888))
                     visibility = View.VISIBLE
                 }
-                serverStatus.text = "Eyni etibarlı Wi-Fi şəbəkəsində QR kodu oxut. Yalnız parkda istifadə et."
+                serverStatus.text = "Telefonun kamerası ilə QR kodu oxut."
             } catch (e: Exception) {
                 server?.stop()
                 server = null
@@ -453,7 +500,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<ImageView>(R.id.qr).visibility = View.GONE
             serverUrl.visibility = View.GONE
             pinText.visibility = View.GONE
-            serverStatus.text = "Server söndürülüb"
+            serverStatus.text = "Telefonu eyni Wi-Fi şəbəkəsinə qoş və pultu aktiv et."
         }
     }
 
@@ -476,4 +523,3 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 }
-

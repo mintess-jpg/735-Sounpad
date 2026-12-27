@@ -1,6 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_bg">#FFB868</color>
-    <color name="playing_stroke">#FFB868</color>
-    <color name="playing_bg">#4A3420</color>
+    <color name="ink">#0C1014</color>
+    <color name="panel">#151C22</color>
+    <color name="lift">#202B33</color>
+    <color name="rule">#34434D</color>
+    <color name="paper">#F0F5F6</color>
+    <color name="dim">#A4B5C0</color>
+    <color name="signal">#62E6CD</color>
+    <color name="wash">#133632</color>
+    <color name="danger">#FF806E</color>
+    <color name="alarm">#442621</color>
+    <color name="amber">#F6CA75</color>
+    <color name="launcher_bg">#162632</color>
+    <color name="playing_stroke">#62E6CD</color>
+    <color name="playing_bg">#133632</color>
 </resources>
