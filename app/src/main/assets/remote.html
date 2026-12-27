@@ -61,7 +61,7 @@ async function update(path='list',name=''){
  el('list').textContent=data.files.length?'':'Hələ səs yoxdur.'
  for(const f of data.files){
  const row=document.createElement('section')
- for(const [cmd,title] of [['star',f.star?'★':'☆'],['play','▶  '+f.name]]){
+ for(const [cmd,title] of [['star',f.star?'★':'☆'],['play','▶  '+(f.label||f.name)]]){
  const b=document.createElement('button');b.textContent=title
  if(cmd==='star')b.setAttribute('aria-label','Favorit · '+f.name)
  if(cmd==='play'&&data.playing===f.name)b.className='active'

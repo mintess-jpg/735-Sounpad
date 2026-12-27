@@ -55,4 +55,8 @@
         <item name="android:padding">18dp</item>
         <item name="android:orientation">vertical</item>
     </style>
+    <style name="Mint735" parent=""><item name="colorPrimary">#62E6CD</item><item name="colorSecondary">#62E6CD</item><item name="colorOnSecondaryContainer">#62E6CD</item><item name="colorOnPrimaryContainer">#62E6CD</item></style>
+    <style name="Mono735" parent=""><item name="colorPrimary">#E8EDF2</item><item name="colorSecondary">#E8EDF2</item><item name="colorOnSecondaryContainer">#E8EDF2</item><item name="colorOnPrimaryContainer">#E8EDF2</item></style>
+    <style name="Amber735" parent=""><item name="colorPrimary">#FFBF66</item><item name="colorSecondary">#FFBF66</item><item name="colorOnSecondaryContainer">#FFBF66</item><item name="colorOnPrimaryContainer">#FFBF66</item></style>
+    <style name="Ice735" parent=""><item name="colorPrimary">#86CEFF</item><item name="colorSecondary">#86CEFF</item><item name="colorOnSecondaryContainer">#86CEFF</item><item name="colorOnPrimaryContainer">#86CEFF</item></style>
 </resources>

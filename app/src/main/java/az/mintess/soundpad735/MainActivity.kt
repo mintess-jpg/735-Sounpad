@@ -87,7 +87,7 @@ class MainActivity : AppCompatActivity() {
     private var server: UploadServer? = null
     private val favorites by lazy { prefs.getStringSet("stars", emptySet())!!.toMutableSet() }
     private fun sounds() = soundsDir.listFiles()?.filter { it.isFile }?.sortedWith(
-        compareBy<File> { it.name !in favorites }.thenBy { it.name.lowercase() }) ?: emptyList()
+        compareBy<File> { prefs.getInt("order:"+it.name,Int.MAX_VALUE) }.thenBy { it.name !in favorites }.thenBy { it.name.lowercase() }) ?: emptyList()
 
     private fun toggleStar(name: String) {
         if (!favorites.add(name)) favorites.remove(name)
@@ -104,7 +104,7 @@ class MainActivity : AppCompatActivity() {
             "/uploaded" -> refreshList()
         }
         val arr = org.json.JSONArray()
-        for (f in sounds()) arr.put(org.json.JSONObject().put("name", f.name).put("star", f.name in favorites))
+        for (f in sounds()) arr.put(org.json.JSONObject().put("name", f.name).put("label",title(f)).put("star", f.name in favorites))
         return org.json.JSONObject().put("files", arr).put("playing", playingFile?.name ?: "").toString()
     }
 
@@ -124,10 +124,12 @@ class MainActivity : AppCompatActivity() {
         audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         soundsDir = File(filesDir, "sounds").also { it.mkdirs() }
+        theme.applyStyle(listOf(R.style.Mint735,R.style.Amber735,R.style.Ice735,R.style.Mono735)[prefs.getInt("theme",0)],true)
         setContentView(R.layout.activity_main)
         bindViews()
         setupSafeZone()
         wire()
+        initTools()
         refreshDevices()
         showPage(0)
     }
@@ -199,9 +201,9 @@ class MainActivity : AppCompatActivity() {
         editing = false
         tabs.forEachIndexed { i, tab ->
             tab.isSelected = index == i
-            tab.setTextColor(getColor(if (i == index) R.color.signal else R.color.dim))
+            tab.setTextColor(if (i == index) accent else getColor(R.color.dim))
             tab.backgroundTintList = android.content.res.ColorStateList.valueOf(
-                getColor(if (i == index) R.color.wash else R.color.ink))
+                if (i == index) wash else getColor(R.color.ink))
         }
         findViewById<View>(R.id.deck).visibility = if (index < 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.mix).visibility = if (index == 2) View.VISIBLE else View.GONE
@@ -245,7 +247,7 @@ class MainActivity : AppCompatActivity() {
             val db = v.toInt()
             boostValue.text = boostText(db)
             prefs.edit().putInt(K_BOOST, db).apply()
-            player?.setBoostDb(v)
+            player?.setBoostDb(adjusted(v))
         }
 
         // Loop (yadda qalır)
@@ -319,14 +321,18 @@ class MainActivity : AppCompatActivity() {
         else "${(bytes / 1024).coerceAtLeast(1)} KB"
 
     private fun refreshList() {
+        if(held!=null)return
         listBox.removeAllViews()
         val all = sounds()
+        if(all.isEmpty()) editing=false
+        all.forEach { analyze(it) }
         val starred = pageIndex == 1
         val files = if (starred) all.filter { it.name in favorites } else all
         soundsTitle.text = (if (starred) "FAVORİTLƏR" else "SƏSLƏR") + "   /   " + files.size
         findViewById<MaterialButton>(R.id.edit).apply {
             visibility = if (files.isEmpty()) View.INVISIBLE else View.VISIBLE
             text = if (editing) "Hazır" else "Düzəlt"
+            this@MainActivity.findViewById<TextView>(R.id.editHelp).visibility=if(editing)View.VISIBLE else View.GONE
         }
         findViewById<View>(R.id.emptyPanel).visibility = if (files.isEmpty()) View.VISIBLE else View.GONE
         emptyText.text = if (starred) "Favorit seçilməyib" else "İlk səsini əlavə et"
@@ -350,7 +356,12 @@ class MainActivity : AppCompatActivity() {
             }
             val item = inflater.inflate(R.layout.item_sound, listBox, false) as MaterialCardView
             val isPlaying = player != null && playingFile?.absolutePath == f.absolutePath
-            item.findViewById<TextView>(R.id.name).text = f.nameWithoutExtension
+            val padTone=tones.getOrNull(prefs.getInt("color:"+f.name,0)-1)?:accent
+            val symbol=symbols[prefs.getInt("icon:"+f.name,0)]
+            item.findViewById<TextView>(R.id.name).text = (symbol+" "+title(f)).trim()
+            item.findViewById<TextView>(R.id.number).setTextColor(padTone)
+            item.findViewById<ImageView>(R.id.icon).setColorFilter(padTone)
+            if(prefs.getInt("color:"+f.name,0)>0)item.strokeColor=padTone
             item.findViewById<TextView>(R.id.number).text = if (isPlaying) "OXUNUR" else (index + 1).toString().padStart(2, '0')
             item.findViewById<View>(R.id.star).visibility = if (editing) View.GONE else View.VISIBLE
             item.findViewById<View>(R.id.del).visibility = if (editing) View.VISIBLE else View.GONE
@@ -359,9 +370,9 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<ImageView>(R.id.icon)
                 .setImageResource(if (isPlaying) R.drawable.ic_stop else R.drawable.ic_play)
             if (isPlaying) {
-                item.strokeColor = getColor(R.color.playing_stroke)
+                item.strokeColor = padTone
                 item.strokeWidth = (2 * density).toInt()
-                item.setCardBackgroundColor(getColor(R.color.playing_bg))
+                item.setCardBackgroundColor(androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ink),padTone,0.18f))
             }
             item.findViewById<ImageView>(R.id.star).apply {
                 val fav = f.name in favorites
@@ -369,7 +380,7 @@ class MainActivity : AppCompatActivity() {
                 contentDescription = if (fav) "Favoritlərdən çıxar" else "Favoritlərə əlavə et"
                 setOnClickListener { toggleStar(f.name) }
             }
-            item.setOnClickListener { if (isPlaying) stopPlayback() else play(f) }
+            wirePad(item,f)
             item.findViewById<MaterialButton>(R.id.del).setOnClickListener {
                 MaterialAlertDialogBuilder(this)
                     .setTitle("Silinsin?")
@@ -377,7 +388,13 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton("Ləğv et", null)
                     .setPositiveButton("Sil") { _, _ ->
                         if (playingFile?.absolutePath == f.absolutePath) stopPlayback()
-                        if (f.delete() && f.name in favorites) toggleStar(f.name)
+                        if (f.delete()) {
+                            val editor=prefs.edit()
+                            listOf("level:","order:","label:","color:","icon:").forEach{editor.remove(it+f.name)}
+                            editor.apply()
+                            if(f.name in favorites)toggleStar(f.name)
+                            hideOverlay()
+                        }
                         refreshList()
                     }
                     .show()
@@ -392,7 +409,8 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- Oxutma ----------
 
-    private fun play(f: File) {
+    private fun play(f: File, hold:Boolean=false) {
+        if(!hold) held=null
         stopPlayback(refresh = false)
         val usage = usages[usageName] ?: AudioAttributes.USAGE_ALARM
         val attrs = AudioAttributes.Builder()
@@ -405,8 +423,8 @@ class MainActivity : AppCompatActivity() {
             file = f,
             attributes = attrs,
             device = dev,
-            looping = loopSwitch.isChecked,
-            boostDb = boostSlider.value,
+            looping = hold || loopSwitch.isChecked,
+            boostDb = adjusted(boostSlider.value,f),
             onProgress = { pos, dur ->
                 if (player === p && dur > 0) {
                     progress.setProgressCompat(((pos % dur) * 1000 / dur).toInt(), true)
@@ -436,6 +454,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopPlayback(refresh: Boolean = true) {
+        if(refresh)held=null
         val p = player
         player = null
         playingFile = null
@@ -447,7 +466,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateNowPlaying() {
         val f = playingFile
-        nowPlaying.text = if (f != null && player != null) "▶ ${f.name}  ·  $usageName" else "Hazırdır  ·  $usageName"
+        nowPlaying.text = if (f != null && player != null) "▶ ${title(f)}  ·  $usageName" else "Hazırdır  ·  $usageName"
         stopBtn.isEnabled = player != null
         stopBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (player == null) R.color.alarm else R.color.danger))
         val tone = getColor(if (player == null) R.color.danger else R.color.ink)
@@ -463,6 +482,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 val pin = (100000 + java.security.SecureRandom().nextInt(900000)).toString()
                 val page = assets.open("remote.html").bufferedReader().use { it.readText() }
+                    .replace("#62e6cd",String.format(Locale.US,"#%06x", accent and 0xffffff))
+                    .replace("#133632",String.format(Locale.US,"#%06x", wash and 0xffffff))
                 lateinit var active: UploadServer
                 val logo = resources.openRawResource(R.drawable.logo).use { it.readBytes() }
                 active = UploadServer(soundsDir, pin, page, logo) { cmd, name ->
@@ -510,16 +531,329 @@ class MainActivity : AppCompatActivity() {
                 if (ni.isLoopback || !ni.isUp) continue
                 for (a in ni.inetAddresses) {
                     val h = a.hostAddress ?: continue
-                    if (!a.isLoopbackAddress && !h.contains(':')) return h
+                    if (a.isSiteLocalAddress && !h.contains(':') && !ni.name.startsWith("rmnet")) return h
                 }
             }
         } catch (_: Exception) {}
         return "?.?.?.?"
     }
 
+    private var receiver: Receiver? = null
+    private var receiverMessage = ""
+    private val background = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val analyzing = mutableSetOf<String>()
+    private val tones = listOf(0xFF62E6CD,0xFFFFBF66,0xFF86CEFF,0xFFE8EDF2).map { it.toInt() }
+    private val themes = arrayOf("Dark Mint","Amber","Ice Blue","Monochrome")
+    private val symbols = arrayOf("", "◆", "●", "♫", "▲", "✦", "■")
+    private val accent get() = tones[prefs.getInt("theme",0)]
+    private val wash get() = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ink),accent,0.16f)
+    private fun title(f:File) = prefs.getString("label:"+f.name,null) ?: f.nameWithoutExtension
+    private fun tint(v:MaterialButton) { v.setTextColor(accent) }
+
+    private fun initTools() {
+        tint(findViewById(R.id.edit))
+        tint(findViewById(R.id.packs))
+        tint(findViewById(R.id.refreshBtn))
+        progress.setIndicatorColor(accent)
+        boostValue.setTextColor(accent)
+        boostSlider.trackActiveTintList=android.content.res.ColorStateList.valueOf(accent)
+        boostSlider.thumbTintList=android.content.res.ColorStateList.valueOf(accent)
+        for (id in listOf(R.id.addFiles,R.id.pairPhone,R.id.themeBtn,R.id.floatBtn)) {
+            findViewById<MaterialButton>(id).backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
+        }
+        findViewById<MaterialButton>(R.id.themeBtn).apply {
+            text="Tema · "+themes[prefs.getInt("theme",0)]
+            setOnClickListener {
+                MaterialAlertDialogBuilder(this@MainActivity).setTitle("Tema").setItems(themes){_,i->
+                    prefs.edit().putInt("theme",i).apply()
+                    recreate()
+                }.show()
+            }
+        }
+        fun toggle(id:Int,key:String,fn:(Boolean)->Unit){
+            findViewById<MaterialSwitch>(id).apply {
+                isChecked=prefs.getBoolean(key,false)
+                setOnCheckedChangeListener{_,on->prefs.edit().putBoolean(key,on).apply();fn(on)}
+            }
+        }
+        toggle(R.id.hold,"hold"){stopPlayback()}
+        toggle(R.id.balance,"balance"){
+            player?.setBoostDb(adjusted(boostSlider.value))
+            refreshList()
+        }
+        toggle(R.id.sharing,"receiving"){startReceiver(it)}
+        findViewById<View>(R.id.pairPhone).setOnClickListener {
+            val r=receiver
+            if(r==null || r.id.isBlank()) toast("Əvvəlcə 735 Share qəbulunu aktiv et")
+            else {
+                r.invite()
+                receiverMessage=""
+                displayPair()
+                it.postDelayed({ if(receiver===r && r.expired()) displayPair() },181000)
+            }
+        }
+        findViewById<View>(R.id.revoke).setOnClickListener {
+            getSharedPreferences("share",0).edit().remove("token").apply()
+            receiver?.revoke()
+            receiverMessage=""
+            displayPair()
+        }
+        findViewById<View>(R.id.packs).setOnClickListener { packs() }
+        findViewById<View>(R.id.floatBtn).setOnClickListener { overlay() }
+        if(prefs.getBoolean("receiving",false)) startReceiver(true)
+    }
+
+    private fun displayPair(){
+        val r=receiver
+        val view=findViewById<ImageView>(R.id.shareQr)
+        val status=findViewById<TextView>(R.id.shareState)
+        view.visibility=View.GONE
+        status.text=when {
+            receiverMessage.isNotEmpty()->receiverMessage
+            r==null -> "Qəbul bağlıdır"
+            r.id.isEmpty() -> "Hazırlanır…"
+            r.code.isEmpty() || r.expired() -> if(r.paired) "Telefon qoşulub · Qəbul aktivdir" else "Telefonu qoşmaq üçün yeni kod al."
+            else -> {
+                val ip=localIp()
+                if(ip.contains('?')) return run { status.text="Wi-Fi şəbəkəsinə qoşul və yeni kod al." }
+                val url="share735://pair?ip="+ip+"&id="+r.id+"&code="+r.code
+                val q=com.google.zxing.qrcode.QRCodeWriter().encode(url,com.google.zxing.BarcodeFormat.QR_CODE,500,500)
+                val pixels=IntArray(250000){if(q[it%500,it/500]) -16777216 else -1}
+                view.setImageBitmap(android.graphics.Bitmap.createBitmap(pixels,500,500,android.graphics.Bitmap.Config.ARGB_8888))
+                view.visibility=View.VISIBLE
+                "IP  "+ip+"\nCihaz ID  "+r.id.take(12)+"\nKod  "+r.code+"  ·  3 dəq"
+            }
+        }
+    }
+
+    private fun startReceiver(on:Boolean){
+        receiver?.close()
+        receiver=null
+        receiverMessage=""
+        if(on){
+            lateinit var r:Receiver
+            r=Receiver(this,soundsDir){
+                runOnUiThread {
+                    if(receiver===r){displayPair();refreshList()}
+                }
+            }
+            receiver=r
+            r.start { msg->runOnUiThread {
+                if(receiver===r){receiverMessage="Qəbul xətası · "+msg;displayPair()}
+            }}
+        }
+        displayPair()
+    }
+
+    private fun editPad(f:File){
+        val box=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(40,8,40,8)}
+        val name=android.widget.EditText(this).apply {setText(title(f));hint="Düymənin adı";isSingleLine=true}
+        box.addView(name)
+        fun picker(values:Array<String>,key:String):android.widget.Spinner {
+            val spinner=android.widget.Spinner(this)
+            spinner.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,values)
+            spinner.setSelection(prefs.getInt(key+f.name,0))
+            box.addView(spinner,-1,(52*resources.displayMetrics.density).toInt())
+            return spinner
+        }
+        val icon=picker(symbols.copyOf().apply{this[0]="İkonsuz"},"icon:")
+        val color=picker(arrayOf("Tema rəngi","Firuzəyi","Kəhrəba","Mavi","Ağ"),"color:")
+        MaterialAlertDialogBuilder(this).setTitle("Düyməni düzəlt")
+            .setView(ScrollView(this).apply{addView(box)})
+            .setNeutralButton("Səsi kəs"){_,_->cut(f)}
+            .setPositiveButton("Saxla"){_,_->
+                prefs.edit().putString("label:"+f.name,name.text.toString().trim().take(60).ifEmpty{f.nameWithoutExtension})
+                    .putInt("icon:"+f.name,icon.selectedItemPosition)
+                    .putInt("color:"+f.name,color.selectedItemPosition).apply()
+                refreshList()
+            }.setNegativeButton("Ləğv et",null).show()
+    }
+
+    private fun cut(f:File){
+        val meta=android.media.MediaMetadataRetriever()
+        val ms=try {
+            meta.setDataSource(f.path)
+            meta.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0L
+        }catch(_:Exception){0L}finally{runCatching{meta.release()}}
+        if(ms<2){toast("Müddət oxunmadı");return}
+        val container=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(40,12,40,12)}
+        val caption=TextView(this).apply{textSize=17f}
+        container.addView(caption)
+        val slider=com.google.android.material.slider.RangeSlider(this).apply{
+            valueFrom=0f;valueTo=ms/1000f;values=listOf(0f,valueTo)
+            setLabelFormatter{String.format(Locale.US,"%.2f s",it)}
+        }
+        fun show(){caption.text=String.format(Locale.US,"%.2f – %.2f saniyə",slider.values[0],slider.values[1])}
+        slider.addOnChangeListener{_,_,_->show()}
+        show()
+        container.addView(slider)
+        MaterialAlertDialogBuilder(this).setTitle("Səsi kəs").setView(container)
+            .setNegativeButton("Ləğv et",null).setPositiveButton("Surətini saxla"){_,_->
+                val a=(slider.values[0]*1000).toLong()
+                val b=(slider.values[1]*1000).toLong()
+                if(b<=a){toast("Aralıq seç");return@setPositiveButton}
+                toast("Hissə hazırlanır…")
+                background.execute {
+                    val result=runCatching {
+                        val tmp=File.createTempFile("cut",".wav",filesDir)
+                        try{
+                            az.mintess.audio.AudioFiles.decode(f,tmp,a,b)
+                            val target=File(soundsDir,f.nameWithoutExtension.take(45)+" - "+System.currentTimeMillis()+".wav")
+                            check(tmp.renameTo(target))
+                        }finally{tmp.delete()}
+                    }
+                    runOnUiThread {if(!isDestroyed){refreshList();toast(if(result.isSuccess)"Hissə əlavə olundu" else "Kəsmək alınmadı")}}
+                }
+            }.show()
+    }
+
+    private fun adjusted(value:Float,f:File?=playingFile):Float {
+        if(f==null || !prefs.getBoolean("balance",false))return value
+        return value+prefs.getFloat("level:"+f.name,0f)
+    }
+    private fun analyze(f:File){
+        val key="level:"+f.name
+        if(!prefs.getBoolean("balance",false)||prefs.contains(key)||!analyzing.add(key))return
+        background.execute {
+            val level=runCatching {
+                val rms=az.mintess.audio.AudioFiles.decode(f,null)
+                if(rms<0.0001)0f else (20*kotlin.math.log10(0.13/rms)).toFloat().coerceIn(-12f,9f)
+            }.getOrNull()
+            runOnUiThread {
+                analyzing.remove(key)
+                if(!isDestroyed && level!=null && f.exists()){
+                    prefs.edit().putFloat(key,level).apply()
+                    if(playingFile==f)player?.setBoostDb(adjusted(boostSlider.value))
+                }
+            }
+        }
+    }
+    private var floating:LinearLayout?=null
+    private fun hideOverlay(){
+        floating?.let { runCatching { windowManager.removeView(it) } }
+        floating=null
+    }
+    private fun overlay(){
+        if(floating!=null){hideOverlay();return}
+        if(!android.provider.Settings.canDrawOverlays(this)){
+            runCatching {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+packageName)))
+            }
+            toast("İcazə verdikdən sonra düyməyə yenidən toxun")
+            return
+        }
+        val files=sounds().sortedByDescending { it.name in favorites }.take(3)
+        if(files.isEmpty()){toast("Əvvəlcə səs əlavə et");return}
+        val bar=LinearLayout(this).apply { setBackgroundColor(getColor(R.color.panel)) }
+        val type=if(Build.VERSION.SDK_INT>=26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else android.view.WindowManager.LayoutParams.TYPE_PHONE
+        val lp=android.view.WindowManager.LayoutParams(-2,-2,type,
+            android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,android.graphics.PixelFormat.TRANSLUCENT)
+        lp.gravity=android.view.Gravity.TOP or android.view.Gravity.START
+        lp.y=100
+        val unit=(52*resources.displayMetrics.density).toInt()
+        fun key(label:String,desc:String,color:Int,fn:()->Unit):TextView{
+            val v=TextView(this).apply {
+                text=label; textSize=17f;contentDescription=desc
+                gravity=android.view.Gravity.CENTER
+                setTextColor(color);setOnClickListener{fn()}
+            }
+            bar.addView(v,unit,unit)
+            return v
+        }
+        var dx=0f;var dy=0f
+        key("⠿","Daşı",accent){}.setOnTouchListener{_,event->
+            when(event.actionMasked){
+                0->{dx=event.rawX-lp.x;dy=event.rawY-lp.y}
+                2->{lp.x=(event.rawX-dx).toInt();lp.y=(event.rawY-dy).toInt();windowManager.updateViewLayout(bar,lp)}
+            }
+            true
+        }
+        files.forEachIndexed{i,f->
+            key((i+1).toString(),title(f),accent){if(f.exists())play(f)}
+        }
+        key("■","Dayandır",getColor(R.color.danger)){stopPlayback()}
+        key("×","Bağla",getColor(R.color.paper)){stopPlayback();hideOverlay()}
+        runCatching{windowManager.addView(bar,lp);floating=bar}.onFailure{toast("Pəncərə açıla bilmədi")}
+    }
+
+    private fun packs(){
+        val groups=arrayOf("Qısa siqnallar","Elektron effektlər")
+        MaterialAlertDialogBuilder(this).setTitle("Səs paketləri").setItems(groups){_,i->
+            background.execute {
+                val result=runCatching { SignalPack.install(i,soundsDir) }
+                runOnUiThread {
+                    if(!isDestroyed){
+                        showPage(0)
+                        toast(result.fold({if(it==0)"Paket artıq quraşdırılıb" else "Əlavə olunan səs sayı · "+it},{"Paket quraşdırılmadı"}))
+                    }
+                }
+            }
+        }.show()
+    }
+
+    private var held:View?=null
+    private fun wirePad(item:View,f:File){
+        item.setOnClickListener {
+            if(editing)editPad(f) else if(isPlayingFile(f))stopPlayback() else play(f)
+        }
+        if(editing){
+            item.setOnLongClickListener{
+                it.startDragAndDrop(android.content.ClipData.newPlainText("pad",f.name),View.DragShadowBuilder(it),f,0)
+            }
+            item.setOnDragListener { v,event ->
+                val from=event.localState as? File
+                if(from==null)false else {
+                    when(event.action){
+                        android.view.DragEvent.ACTION_DRAG_ENTERED->v.alpha=0.55f
+                        android.view.DragEvent.ACTION_DRAG_EXITED,android.view.DragEvent.ACTION_DRAG_ENDED->v.alpha=1f
+                        android.view.DragEvent.ACTION_DROP->{
+                            val list=sounds().toMutableList()
+                            val target=list.indexOf(f)
+                            if(target>=0 && list.remove(from)){
+                                list.add(target,from)
+                                val update=prefs.edit()
+                                list.forEachIndexed{i,file->update.putInt("order:"+file.name,i)}
+                                update.apply()
+                                root.post{refreshList()}
+                            }
+                        }
+                    }
+                    true
+                }
+            }
+        }else if(prefs.getBoolean("hold",false)){
+            item.setOnTouchListener { v,e ->
+                when(e.actionMasked){
+                    android.view.MotionEvent.ACTION_DOWN->{
+                        held=v
+                        v.isPressed=true
+                        play(f,true)
+                    }
+                    android.view.MotionEvent.ACTION_UP,android.view.MotionEvent.ACTION_CANCEL->{
+                        v.isPressed=false
+                        if(held===v){held=null;stopPlayback()}
+                    }
+                }
+                true
+            }
+        }
+    }
+    private fun isPlayingFile(f:File)=player!=null && playingFile==f
+    override fun onPause(){
+        if(held!=null){held=null;stopPlayback()}
+        super.onPause()
+    }
+
+
     override fun onDestroy() {
+        receiver?.close()
+        receiver=null
+        background.shutdownNow()
+        hideOverlay()
         stopPlayback(refresh = false)
         server?.stop()
         super.onDestroy()
     }
 }
+

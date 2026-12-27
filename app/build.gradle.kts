@@ -6,13 +6,14 @@ plugins {
 android {
     namespace = "az.mintess.soundpad735"
     compileSdk = 34
+    sourceSets["main"].java.srcDir("../common")
 
     defaultConfig {
         applicationId = "az.mintess.soundpad735"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.3.1"
+        versionCode = 6
+        versionName = "2.0"
     }
 
     compileOptions {
@@ -33,3 +34,4 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
 }
+

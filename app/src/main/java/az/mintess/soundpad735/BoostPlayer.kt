@@ -48,7 +48,7 @@ class BoostPlayer(
         try { thread?.join(800) } catch (_: Exception) {}
     }
 
-    private fun dbToGain(db: Float) = 10f.pow(db.coerceAtLeast(0f) / 20f)
+    private fun dbToGain(db: Float) = 10f.pow(db.coerceIn(-12f,30f) / 20f)
 
     private fun runLoop() {
         var extractor: MediaExtractor? = null
@@ -221,4 +221,5 @@ class BoostPlayer(
         try { t.release() } catch (_: Exception) {}
     }
 }
+
 

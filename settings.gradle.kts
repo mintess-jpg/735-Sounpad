@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "735 Sounpad"
 include(":app")
+include(":share")

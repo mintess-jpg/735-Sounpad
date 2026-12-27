@@ -21,6 +21,7 @@
                 <LinearLayout android:id="@+id/deck" android:layout_width="match_parent" android:layout_height="wrap_content"  android:orientation="vertical" >
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"  android:gravity="center_vertical" >
                         <TextView android:id="@+id/soundsTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:text="" android:textSize="13sp" android:textColor="@color/dim"  android:fontFamily="sans-serif-medium"  android:layout_weight="1"  />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/packs" android:layout_width="80dp" android:layout_height="48dp" style="@style/Deck.Tab" android:text="Paketlər" />
                         <com.google.android.material.button.MaterialButton android:id="@+id/edit" android:layout_width="wrap_content" android:layout_height="48dp" style="@style/Deck.Tab" android:text="Düzəlt" android:minWidth="80dp" />
                     </LinearLayout>
                     <LinearLayout android:id="@+id/emptyPanel" android:layout_width="match_parent" android:layout_height="wrap_content"  android:orientation="vertical" android:gravity="center" android:padding="12dp">
@@ -29,6 +30,7 @@
                         <TextView android:id="@+id/emptyHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/dim"  android:layout_marginTop="4dp" android:gravity="center" />
                         <com.google.android.material.button.MaterialButton android:id="@+id/addFiles" android:layout_width="wrap_content" android:layout_height="50dp" style="@style/Deck.Action" android:text="Telefonu qoş"  android:layout_marginTop="16dp"  />
                     </LinearLayout>
+                    <TextView android:id="@+id/editHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Ad, rəng, ikon və kəsmə üçün toxun. Yerini dəyişmək üçün basılı saxla və sürüklə." android:visibility="gone" />
                     <LinearLayout android:id="@+id/listBox" android:layout_width="match_parent" android:layout_height="wrap_content"  android:orientation="vertical"  />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/mix" android:layout_width="match_parent" android:layout_height="wrap_content"  android:orientation="vertical"  android:visibility="gone" >
@@ -42,6 +44,10 @@
                             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="0 dB" android:textSize="12sp" android:textColor="@color/dim"  android:layout_weight="1"  />
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+30 dB" android:textSize="12sp" android:textColor="@color/dim"  />
                         </LinearLayout>
+                        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/hold" android:layout_width="match_parent" android:layout_height="56dp" android:text="Basılı saxladıqca oxut" android:textSize="17sp" />
+<com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/balance" android:layout_width="match_parent" android:layout_height="56dp" android:text="Sound Check · Səsləri balanslaşdır" android:textSize="17sp" />
+<com.google.android.material.button.MaterialButton android:id="@+id/themeBtn" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" style="@style/Deck.Action" android:text="Tema" />
+<com.google.android.material.button.MaterialButton android:id="@+id/floatBtn" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" style="@style/Deck.Action" android:text="Üzən pult · Aç / bağla" />
                         <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/loopSwitch" android:layout_width="match_parent" android:layout_height="56dp" android:text="Təkrarla" android:textSize="17sp" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Deck.Panel"  android:layout_marginTop="10dp" >
@@ -67,6 +73,10 @@
                 </LinearLayout>
                 <LinearLayout android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content"  android:orientation="vertical"  android:visibility="gone" >
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Deck.Panel"  android:layout_marginTop="10dp" >
+                        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/sharing" android:layout_width="match_parent" android:layout_height="56dp" android:text="735 Share · Qəbul" android:textSize="17sp" />
+                        <TextView android:id="@+id/shareState" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="@color/paper" android:textIsSelectable="true"/>
+                        <ImageView android:id="@+id/shareQr" android:layout_width="196dp" android:layout_height="196dp" android:layout_gravity="center_horizontal" android:visibility="gone" android:contentDescription="735 Share QR" /><com.google.android.material.button.MaterialButton android:id="@+id/pairPhone" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" style="@style/Deck.Action" android:text="Telefonu qoş · Yeni kod" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/revoke" android:layout_width="match_parent" android:layout_height="50dp" style="@style/Deck.Tab" android:text="Telefonun icazəsini ləğv et" />
                         <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/serverSwitch" android:layout_width="match_parent" android:layout_height="56dp" android:text="Web Remote" android:textSize="20sp" />
                         <TextView android:id="@+id/serverStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Telefonu eyni Wi-Fi şəbəkəsinə qoş və pultu aktiv et." android:textSize="15sp" android:textColor="@color/dim"  />
                         <ImageView android:id="@+id/qr" android:layout_width="176dp" android:layout_height="176dp"  android:visibility="gone"  android:layout_marginTop="14dp" android:layout_gravity="center_horizontal" android:contentDescription="Qoşulma kodu" />
@@ -79,3 +89,4 @@
         </ScrollView>
     </LinearLayout>
 </FrameLayout>
+
