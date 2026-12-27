@@ -2,6 +2,10 @@
 
 # Changelog
 
+## Share 1.2.1 (4)
+
+The launcher and Share header now use a three-node pixel share icon and the 735 Connect wordmark. Android 8 and later use a full graphite adaptive background.
+
 ## Sounpad 2.0.2 (8) · Share 1.2 (3)
 
 735 Share now uses the same buttons, colors and panels as Sounpad. The scanner has a viewfinder and a manual fallback. Audio outputs, built-in sound names, themes and error messages follow the selected language.

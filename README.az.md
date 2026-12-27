@@ -9,7 +9,7 @@ Avtomobil üçün Android səs paneli və telefon üçün əlavə Android tətbi
 ## Quraşdırma
 
 - Avtomobil · [735 Sounpad 2.0.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Sounpad-2.0.2.apk)
-- Telefon · [735 Share 1.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Share-1.2.apk)
+- Telefon · [735 Share 1.2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2-share.1.2.1/735-Share-1.2.1.apk)
 
 Android 7 və daha yeni versiyalar. Maşına yalnız Sounpad quraşdır. Share məcburi deyil. Sınaq APK-ları əvvəlki lokal versiyalarla eyni açarlarla imzalanıb. Yeniləmə üçün paket və imza eyni olmalıdır. Əvvəlki APK-nı 735 Connect vasitəsilə yenidən imzalamısansa, eyni açardan istifadə et.
 

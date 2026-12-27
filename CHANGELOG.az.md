@@ -2,6 +2,10 @@
 
 # Dəyişikliklər
 
+## Share 1.2.1 (4)
+
+Share-in tətbiq ikonunda və başlığında üç nöqtəli piksel paylaşma işarəsi və 735 Connect yazı üslubu istifadə olunur. Android 8 və sonrakı versiyalarda adaptiv ikonun fonu tam qrafit rəngindədir.
+
 ## Sounpad 2.0.2 (8) · Share 1.2 (3)
 
 735 Share və Sounpad eyni düymələrdən, rənglərdən və panellərdən istifadə edir. Skanerə nişangah və əl ilə giriş əlavə edildi. Səs çıxışları, hazır səslərin adları, temalar və xəta mesajları seçilmiş dildə göstərilir.
