@@ -51,6 +51,8 @@ class ShareActivity: AppCompatActivity(){
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_share)
+        if(intent.action==Intent.ACTION_MAIN) Updates.bind(this,findViewById(R.id.updates))
+        else findViewById<View>(R.id.updates).visibility=View.GONE
         status=findViewById(R.id.status)
         state=findViewById(R.id.state)
         form=findViewById(R.id.form)

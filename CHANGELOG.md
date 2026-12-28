@@ -2,6 +2,10 @@
 
 # Changelog
 
+## Sounpad 2.1 (10) · Share 1.3 (5)
+
+Added manual stable and preview update checks, verified downloads and Android installation prompts for both apps.
+
 ## Sounpad 2.0.3 (9)
 
 Sounpad keeps its pixel speaker and now shares the 735 lettering and graphite background with Connect and Share. Larger touch targets and text adapt to the available screen space.

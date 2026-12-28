@@ -1,0 +1,18 @@
+<resources>
+    <string name="update_title">Yeniləmələr</string>
+    <string name="update_stable">Stabil</string>
+    <string name="update_preview">Stabil və sınaq</string>
+    <string name="update_check">İndi yoxla</string>
+    <string name="update_checking">Yeniləmələr yoxlanılır…</string>
+    <string name="update_downloading">Endirilir və yoxlanılır…</string>
+    <string name="update_current">Ən son versiya quraşdırılıb.</string>
+    <string name="update_network">GitHub-a qoşulmaq alınmadı. Bağlantını yoxla və yenidən cəhd et.</string>
+    <string name="update_invalid">Yeniləməni təsdiqləmək alınmadı. Heç nə quraşdırılmadı.</string>
+    <string name="update_available">Hazırkı versiya %1$s → Yeni versiya %2$s\n\nAPK endirilsin və Android quraşdırıcısı açılsın?</string>
+    <string name="update_download">Endir</string>
+    <string name="update_permission">Bu tətbiqə quraşdırma icazəsi ver, sonra qayıdıb yeniləməni təsdiqlə.</string>
+    <string name="update_settings">Ayarlar</string>
+    <string name="update_blocked">Android quraşdırıcısı əlçatan deyil və ya quraşdırmaya icazə verilmir.</string>
+    <string name="update_signer">Quraşdırılmış tətbiqin imzası fərqlidir. Yeniləmə üçün əvvəlki açarı istifadə et, məsələn, 735 Connect vasitəsilə.</string>
+    <string name="update_releases">GitHub-da aç</string>
+</resources>

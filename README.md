@@ -8,8 +8,8 @@ Android soundboard for the car and an optional Android companion for the phone.
 
 ## Installation
 
-- Car · [735 Sounpad 2.0.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.3/735-Sounpad-2.0.3.apk)
-- Phone · [735 Share 1.2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2-share.1.2.1/735-Share-1.2.1.apk)
+- Car · [735 Sounpad 2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.1/735-Sounpad-2.1.apk)
+- Phone · [735 Share 1.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.1/735-Share-1.3.apk)
 
 Android 7 or later. Install only Sounpad on the head unit. Share is optional. These test APKs use the same signing keys as the previous local builds. An update requires the same package and signer. If you re-signed the installed APK in 735 Connect, use that same key again.
 
@@ -31,6 +31,12 @@ Mixer includes Smart Boost, Sound Check, hold to play, looping, output, four the
 
 Both apps follow the system language initially. English is the fallback. Change EN/AZ/RU in Mixer or the Share home screen.
 
+## In-app updates
+
+In Sounpad open **Mixer → Updates**. In Share use **Updates** on the home screen. Choose stable releases or include previews, then tap **Check now**. The apps check GitHub only on request. Downloading requires confirmation. Android asks separately before installation. Update the car while parked.
+
+The apps check the signed release index, APK hash, package, version code and signer. If your installed copy was re-signed, use the original installation method with the same key.
+
 ## Build
 
 Use JDK 17, Android SDK 34 and Gradle 8.7. Run the following command from the repository root.
@@ -41,3 +47,7 @@ Use JDK 17, Android SDK 34 and Gradle 8.7. Run the following command from the re
 - share/build/outputs/apk/debug/share-debug.apk
 
 CI builds may use a different debug key. Increase each changed app’s versionCode before publishing.
+
+Publish both signed APKs and updates.txt in the same GitHub release. Set APK_KEYSTORE, APK_ALIAS, APK_STORE_PASSWORD and APK_KEY_PASSWORD locally for the original signing key. The example uses the current version codes.
+
+    java tools/ReleaseIndex.java v2.1 10 2.1 5 1.3 dist

@@ -1,0 +1,18 @@
+<resources>
+    <string name="update_title">Updates</string>
+    <string name="update_stable">Stable</string>
+    <string name="update_preview">Stable and preview</string>
+    <string name="update_check">Check now</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_downloading">Downloading and verifying…</string>
+    <string name="update_current">This version is up to date.</string>
+    <string name="update_network">Cannot reach GitHub. Check your connection and try again later.</string>
+    <string name="update_invalid">The update could not be verified. Nothing was installed.</string>
+    <string name="update_available">Installed %1$s → Available %2$s\n\nDownload the APK and open the Android installer?</string>
+    <string name="update_download">Download</string>
+    <string name="update_permission">Allow this app to install updates, then return here to confirm installation.</string>
+    <string name="update_settings">Settings</string>
+    <string name="update_blocked">The Android installer is unavailable or installation is not allowed.</string>
+    <string name="update_signer">This installation uses a different signature. Update with the same key as before, for example via 735 Connect.</string>
+    <string name="update_releases">Open GitHub</string>
+</resources>

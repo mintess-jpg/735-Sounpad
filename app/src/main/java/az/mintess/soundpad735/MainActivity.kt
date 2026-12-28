@@ -131,6 +131,7 @@ class MainActivity : AppCompatActivity() {
         setupSafeZone()
         wire()
         initTools()
+        az.mintess.audio.Updates.bind(this,findViewById(R.id.updates))
         refreshDevices()
         showPage(0)
     }

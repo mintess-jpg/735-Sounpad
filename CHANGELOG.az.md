@@ -2,6 +2,10 @@
 
 # Dəyişikliklər
 
+## Sounpad 2.1 (10) · Share 1.3 (5)
+
+Hər iki tətbiqə stabil və sınaq yeniləmələrini əl ilə yoxlama, endirilən APK-nı təsdiqləmə və Android quraşdırıcısını açma imkanı əlavə edildi.
+
 ## Sounpad 2.0.3 (9)
 
 Sounpad piksel dinamikini saxlayır. 735 yazısı və qrafit fon Connect və Share ilə eynidir. Böyüdülmüş düymələr və mətn ekranın mövcud sahəsinə uyğunlaşır.

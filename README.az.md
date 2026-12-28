@@ -8,8 +8,8 @@ Avtomobil üçün Android səs paneli və telefon üçün əlavə Android tətbi
 
 ## Quraşdırma
 
-- Avtomobil · [735 Sounpad 2.0.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.3/735-Sounpad-2.0.3.apk)
-- Telefon · [735 Share 1.2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2-share.1.2.1/735-Share-1.2.1.apk)
+- Avtomobil · [735 Sounpad 2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.1/735-Sounpad-2.1.apk)
+- Telefon · [735 Share 1.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.1/735-Share-1.3.apk)
 
 Android 7 və daha yeni versiyalar. Maşına yalnız Sounpad quraşdır. Share məcburi deyil. Sınaq APK-ları əvvəlki lokal versiyalarla eyni açarlarla imzalanıb. Yeniləmə üçün paket və imza eyni olmalıdır. Əvvəlki APK-nı 735 Connect vasitəsilə yenidən imzalamısansa, eyni açardan istifadə et.
 
@@ -31,6 +31,12 @@ Mikserdə Smart Boost, Sound Check, basılı saxlayaraq oxutma, təkrar, çıxı
 
 Hər iki tətbiq əvvəlcə sistem dilini seçir. Dəstəklənməyən dillərdə ingilis dili açılır. EN/AZ/RU seçimi Mikserdə və Share ana ekranındadır.
 
+## Tətbiqdaxili yeniləmələr
+
+Sounpad-da **Mikser → Yeniləmələr**, Share-də ana ekrandakı **Yeniləmələr** bölməsini aç. Stabil buraxılışları seç və ya sınaq versiyalarını da daxil et. **İndi yoxla** düyməsinə toxun. Tətbiqlər yalnız sorğu ilə GitHub-a qoşulur. Endirməni sən təsdiqləyirsən. Android quraşdırma üçün ayrıca təsdiq istəyir. Maşını yalnız parkda yenilə.
+
+İmzalı buraxılış siyahısı, APK-nın SHA-256 dəyəri, paket, versiya kodu və imza yoxlanır. APK yenidən imzalanıbsa, əvvəlki quraşdırma üsulundan və eyni açardan istifadə et.
+
 ## Yığma
 
 JDK 17, Android SDK 34 və Gradle 8.7 ilə layihənin kökündə bu əmri icra et.
@@ -41,3 +47,7 @@ JDK 17, Android SDK 34 və Gradle 8.7 ilə layihənin kökündə bu əmri icra e
 - share/build/outputs/apk/debug/share-debug.apk
 
 CI fərqli sınaq açarı ilə imzalaya bilər. Buraxılışdan əvvəl dəyişən hər tətbiqin versionCode dəyərini artır.
+
+Hər iki imzalı APK-nı və updates.txt faylını eyni GitHub buraxılışında paylaş. İlkin imza açarı üçün APK_KEYSTORE, APK_ALIAS, APK_STORE_PASSWORD və APK_KEY_PASSWORD dəyişənlərini lokal təyin et. Nümunə cari versiya kodlarından istifadə edir.
+
+    java tools/ReleaseIndex.java v2.1 10 2.1 5 1.3 dist

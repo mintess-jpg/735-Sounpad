@@ -1,0 +1,18 @@
+<resources>
+    <string name="update_title">Обновления</string>
+    <string name="update_stable">Стабильные</string>
+    <string name="update_preview">Стабильные и тестовые</string>
+    <string name="update_check">Проверить</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_downloading">Загрузка и проверка…</string>
+    <string name="update_current">Установлена актуальная версия.</string>
+    <string name="update_network">Нет связи с GitHub. Проверьте сеть и повторите позже.</string>
+    <string name="update_invalid">Не удалось проверить обновление. Установка отменена.</string>
+    <string name="update_available">Установлено %1$s → Доступно %2$s\n\nЗагрузить APK и открыть установщик Android?</string>
+    <string name="update_download">Скачать</string>
+    <string name="update_permission">Разрешите установку из этого источника и вернитесь для подтверждения.</string>
+    <string name="update_settings">Настройки</string>
+    <string name="update_blocked">Установщик Android недоступен или установка запрещена.</string>
+    <string name="update_signer">Подпись отличается. Обновите с прежним ключом, например через 735 Connect.</string>
+    <string name="update_releases">Открыть GitHub</string>
+</resources>
