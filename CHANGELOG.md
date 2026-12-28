@@ -2,6 +2,10 @@
 
 # Changelog
 
+## Sounpad 2.0.3 (9)
+
+Sounpad keeps its pixel speaker and now shares the 735 lettering and graphite background with Connect and Share. Larger touch targets and text adapt to the available screen space.
+
 ## Share 1.2.1 (4)
 
 The launcher and Share header now use a three-node pixel share icon and the 735 Connect wordmark. Android 8 and later use a full graphite adaptive background.

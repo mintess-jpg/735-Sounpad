@@ -8,7 +8,7 @@
 
 ## Установка
 
-- Автомобиль · [735 Sounpad 2.0.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Sounpad-2.0.2.apk)
+- Автомобиль · [735 Sounpad 2.0.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.3/735-Sounpad-2.0.3.apk)
 - Телефон · [735 Share 1.2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2-share.1.2.1/735-Share-1.2.1.apk)
 
 Android 7 и выше. В автомобиль установите только Sounpad. Share не обязателен. Тестовые APK подписаны теми же ключами, что и предыдущие локальные сборки. Для обновления нужны тот же пакет и подпись. Если вы переподписали APK в 735 Connect, используйте тот же ключ.

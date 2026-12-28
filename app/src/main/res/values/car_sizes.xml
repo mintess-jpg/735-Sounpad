@@ -1,0 +1,24 @@
+<resources>
+    <dimen name="car_64dp">68dp</dimen>
+    <dimen name="car_50dp">54dp</dimen>
+    <dimen name="car_19sp">19sp</dimen>
+    <dimen name="car_13sp">14sp</dimen>
+    <dimen name="car_15sp">15sp</dimen>
+    <dimen name="car_52dp">56dp</dimen>
+    <dimen name="car_88dp">88dp</dimen>
+    <dimen name="car_48dp">52dp</dimen>
+    <dimen name="car_80dp">80dp</dimen>
+    <dimen name="car_20sp">20sp</dimen>
+    <dimen name="car_14sp">14sp</dimen>
+    <dimen name="car_56dp">60dp</dimen>
+    <dimen name="car_12sp">14sp</dimen>
+    <dimen name="car_17sp">17sp</dimen>
+    <dimen name="car_18sp">20sp</dimen>
+    <dimen name="car_72dp">72dp</dimen>
+    <dimen name="car_16sp">16sp</dimen>
+    <dimen name="car_21sp">21sp</dimen>
+    <dimen name="car_30dp">30dp</dimen>
+    <dimen name="car_pad_height">144dp</dimen>
+    <dimen name="car_grid_width">204dp</dimen>
+    <dimen name="car_stop_icon">18dp</dimen>
+</resources>

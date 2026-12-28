@@ -346,7 +346,10 @@ class MainActivity : AppCompatActivity() {
         }
         val inflater = LayoutInflater.from(this)
         val density = resources.displayMetrics.density
-        val count = (resources.configuration.screenWidthDp / 204).coerceIn(1, 6)
+        val widthDp = resources.configuration.screenWidthDp
+        val cellDp = resources.getDimension(R.dimen.car_grid_width) / density
+        val minColumns = when { widthDp >= 600 -> 3; widthDp >= 408 -> 2; else -> 1 }
+        val count = (widthDp / cellDp).toInt().coerceIn(minColumns, 6)
         var row = LinearLayout(this)
         val gap = (5 * density).toInt()
         for ((index, f) in files.withIndex()) {

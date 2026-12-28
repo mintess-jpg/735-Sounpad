@@ -2,6 +2,10 @@
 
 # Dəyişikliklər
 
+## Sounpad 2.0.3 (9)
+
+Sounpad piksel dinamikini saxlayır. 735 yazısı və qrafit fon Connect və Share ilə eynidir. Böyüdülmüş düymələr və mətn ekranın mövcud sahəsinə uyğunlaşır.
+
 ## Share 1.2.1 (4)
 
 Share-in tətbiq ikonunda və başlığında üç nöqtəli piksel paylaşma işarəsi və 735 Connect yazı üslubu istifadə olunur. Android 8 və sonrakı versiyalarda adaptiv ikonun fonu tam qrafit rəngindədir.

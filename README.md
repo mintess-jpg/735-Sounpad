@@ -8,7 +8,7 @@ Android soundboard for the car and an optional Android companion for the phone.
 
 ## Installation
 
-- Car · [735 Sounpad 2.0.2 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2/735-Sounpad-2.0.2.apk)
+- Car · [735 Sounpad 2.0.3 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.3/735-Sounpad-2.0.3.apk)
 - Phone · [735 Share 1.2.1 APK](https://github.com/mintess-jpg/735-Sounpad/releases/download/v2.0.2-share.1.2.1/735-Share-1.2.1.apk)
 
 Android 7 or later. Install only Sounpad on the head unit. Share is optional. These test APKs use the same signing keys as the previous local builds. An update requires the same package and signer. If you re-signed the installed APK in 735 Connect, use that same key again.
